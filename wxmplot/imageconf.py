@@ -176,8 +176,10 @@ class ImageConfig:
             self.image.set_cmap(curr_cmap)
 
         if hasattr(self, 'highlight_areas') and hasattr(curr_cmap, '_lut'):
-            for area, mask, text, label in self.highlight_areas:
-                col = self.get_highlight_color(mask, curr_cmap)
+            for area, mask, text, label, color in self.highlight_areas:
+                col = color
+                if color is None:
+                    col = self.get_highlight_color(mask, curr_cmap)
                 area.set(edgecolor=col)
                 text.set(color=col)
 
@@ -193,12 +195,17 @@ class ImageConfig:
         """get color for highlight to provide decent contrast with data"""
         rgb = [210, 190, 50]
         if self.data is not None:
-            drange = np.ptp(self.data) + 1.e-9
+            drange = np.ptp(self.data) + 1.e-6
             if len(self.data.shape) == 3 and len(mask.shape) == 2:
-                mask - mask.reshape(mask.shape[0], mask.shape[1], 1)
-            dmask = np.where(abs(mask * self.data) > (drange*1.e-9))
-            dcolor = cmap(self.data[dmask].mean()/(drange))
-            rgb = [int(i*240)^255 for i in dcolor[:3]]
+                mask = mask.reshape(mask.shape[0], mask.shape[1], 1)
+
+            dmask = np.where(abs(mask * self.data) > (drange*1.e-6))
+            if len(dmask[0]) < 1:
+                dcolor = cmap(self.data.mean()/drange)
+            else:
+                dcolor = cmap(self.data[dmask].mean()/drange)
+
+            rgb = [int(i*200)^255 for i in dcolor[:3]]
             if rgb[0] == rgb[1] and rgb[1] == rgb[2]: # greyscale
                 rgb = [int(rgb[0]+210)%255,
                        int(rgb[0]+190)%255,
