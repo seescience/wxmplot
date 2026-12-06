@@ -236,14 +236,15 @@ class ImagePanel(BasePanel):
             figpos = ax.get_subplotspec().get_position(self.canvas.figure)
             ax.set_position(figpos)
 
-    def add_highlight_area(self, mask, label=None, col=0, use_label_index=False):
+    def add_highlight_area(self, mask, label=None, color=None, icol=0,
+                           use_label_index=False, xoff=0, yoff=0):
         """add a highlighted area -- outline an arbitrarily shape --
         as if drawn from a Lasso event.
         This takes a mask, which should be a boolean array of the
         same shape as the image.
         """
         patch = mask * np.ones(mask.shape) * 0.9
-        cmap = self.conf.cmap[col]
+        cmap = self.conf.cmap[icol]
         area = self.axes.contour(patch, cmap=cmap, levels=[0, 1])
         bmask = np.where(mask)
 
@@ -259,10 +260,8 @@ class ImagePanel(BasePanel):
                     x = int(bmask[1])
                     y = int(bmask[0])
 
-        if use_label_index:
-            clabel = f'{1+len(self.conf.highlight_areas)}'
-        else:
-            clabel = label
+        if label is None or use_label_index:
+            label = f'{1+len(self.conf.highlight_areas)}'
 
         if not hasattr(cmap, '_lut'):
             try:
@@ -270,10 +269,13 @@ class ImagePanel(BasePanel):
             except:
                 pass
 
-        col = self.conf.get_highlight_color(mask, cmap)
-        htext = self.axes.text(x, y, clabel, color=col)
+        col = color
+        if color is None:
+            col = self.conf.get_highlight_color(mask, cmap)
 
-        self.conf.highlight_areas.append((area, mask, htext, label))
+        htext = self.axes.text(x+xoff, y+yoff, label, color=col)
+
+        self.conf.highlight_areas.append((area, mask, htext, label, color))
 
         if col is not None:
             if hasattr(area, 'collections'):
