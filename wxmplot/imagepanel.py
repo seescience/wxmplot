@@ -237,7 +237,8 @@ class ImagePanel(BasePanel):
             ax.set_position(figpos)
 
     def add_highlight_area(self, mask, label=None, color=None, icol=0,
-                           use_label_index=False, xoff=0, yoff=0):
+                           use_label_index=False, xpos=None, ypos=None,
+                           xoff=0, yoff=0, fontsize=None):
         """add a highlighted area -- outline an arbitrarily shape --
         as if drawn from a Lasso event.
         This takes a mask, which should be a boolean array of the
@@ -259,7 +260,10 @@ class ImagePanel(BasePanel):
                 except:
                     x = int(bmask[1])
                     y = int(bmask[0])
-
+        if xpos is None:
+            xpos = x + xoff
+        if ypos is None:
+            ypos = y + yoff
         if label is None or use_label_index:
             label = f'{1+len(self.conf.highlight_areas)}'
 
@@ -269,14 +273,12 @@ class ImagePanel(BasePanel):
             except:
                 pass
 
-        col = color
-        if color is None:
-            col = self.conf.get_highlight_color(mask, cmap)
-
-        htext = self.axes.text(x+xoff, y+yoff, label, color=col)
-
-        self.conf.highlight_areas.append((area, mask, htext, label, color))
-
+        col = self.conf.get_highlight_color(mask, cmap, color=color)
+        if fontsize is None:
+            fontsize = self.conf.text_fontsize
+        htext = self.axes.text(xpos, ypos, label, color=col,
+                               size=fontsize)
+        self.conf.highlight_areas.append((area, mask, htext, color))
         if col is not None:
             if hasattr(area, 'collections'):
                 for l in area.collections:
@@ -286,7 +288,9 @@ class ImagePanel(BasePanel):
 
     def clear_highlight_areas(self):
         """clear all highlighted areas"""
-        for area, mask, text, label in self.conf.highlight_areas:
+        for adat in self.conf.highlight_areas:
+            area = adat[0]
+            mtext = adat[2]
             if hasattr(area, 'collections'):
                 for w in area.collections:
                     w.remove()
@@ -294,7 +298,7 @@ class ImagePanel(BasePanel):
                 for w in area.labelTexts:
                     w.remove()
             area.remove()
-            text.remove()
+            mtext.remove()
 
         self.conf.highlight_areas = []
         self.canvas.draw()
@@ -617,8 +621,10 @@ class ImagePanel(BasePanel):
             self.axes.add_patch(self.scalebar_rect)
             if conf.scalebar_showlabel:
                 yoff, xoff = conf.scalebar_textoffset
-                self.scalebar_text = self.axes.text(x+xoff, y+yoff, conf.scalebar_label,
-                                                    color=col)
+                self.scalebar_text = self.axes.text(x+xoff, y+yoff,
+                                                    conf.scalebar_label,
+                                                    color=col,
+                                                    fontsize=conf.text_fontsize)
         self.canvas.draw()
         if callable(self.redraw_callback):
             self.redraw_callback(wid=self.GetId())
