@@ -9,9 +9,10 @@ import numpy as np
 
 import yaml
 
+from matplotlib.colors import to_hex
 from matplotlib.ticker import FuncFormatter
 
-from wxutils import (get_cwd, LabeledTextCtrl, SimpleText,
+from wxutils import (get_cwd, LabeledTextCtrl, TextCtrl, SimpleText,
                      Button, Check, Choice, HLine, FloatSpin, MenuItem,
                      flatnotebook, get_color, set_color)
 
@@ -146,6 +147,7 @@ class ImageConfig:
         self.scalebar_pixelsize = None, None
         self.scalebar_units = 'mm'
         self.scalebar_color = '#EEEE99'
+        self.text_fontsize = 10
         self._xfmt = None
         self._yfmt = None
         self.set_formatters()
@@ -176,10 +178,9 @@ class ImageConfig:
             self.image.set_cmap(curr_cmap)
 
         if hasattr(self, 'highlight_areas') and hasattr(curr_cmap, '_lut'):
-            for area, mask, text, label, color in self.highlight_areas:
-                col = color
-                if color is None:
-                    col = self.get_highlight_color(mask, curr_cmap)
+            for area, mask, text, color in self.highlight_areas:
+                col = self.get_highlight_color(mask, curr_cmap,
+                                               color=color)
                 area.set(edgecolor=col)
                 text.set(color=col)
 
@@ -191,8 +192,49 @@ class ImageConfig:
                 except AttributeError:
                     pass
 
-    def get_highlight_color(self, mask, cmap):
-        """get color for highlight to provide decent contrast with data"""
+    def set_highlight_area(self, index, label=None, color=None, xtext=None,
+                           ytext=None, auto_color=False, fontsize=None):
+        """update label, color, and text posiition of highlighted area,
+        by `index`.
+
+        Use auto_color=True to use an automatically-set color.
+        """
+        area, mask, text, ocolor = self.highlight_areas[index]
+        x, y = text.get_position()
+        if xtext is None:
+            xtext = x
+        if ytext is None:
+            ytext = y
+
+        text.set_position((xtext, ytext))
+
+        if label is not None:
+            text.set_text(label)
+        if fontsize is None:
+            fontsize = self.tex_fontsize
+        text.set_fontsize(fontsize)
+
+        if color is None:
+            color = ocolor
+        if auto_color:
+            color = None
+        color = self.get_highlight_color(mask, self.cmap[0],
+                                         color=color)
+        text.set_color(color)
+        if hasattr(area, 'collections'):
+            for w in area.collections:
+                w.set_edgecolor(color)
+        area.set_edgecolor(color)
+        self.highlight_areas[index] = (area, mask, text,  color)
+        self.canvas.draw()
+
+    def get_highlight_color(self, mask, cmap, color=None):
+        """get color for highlighted area to provide decent contrast
+        with data.
+
+        """
+        if color is not None:
+            return color
         rgb = [210, 190, 50]
         if self.data is not None:
             drange = np.ptp(self.data) + 1.e-6
@@ -569,6 +611,146 @@ class ImageConfigFrame(wx.Frame):
         return self.finish_subpanel(panel, sizer)
 
 
+    def make_highlight_panel(self, parent, font=None):
+        panel, sizer = self.begin_subpanel(parent, font=font)
+
+        edit_label = SimpleText(panel, "Edit Selected Area:")
+        text_label = SimpleText(panel, "Label:")
+        col_label = SimpleText(panel, "Color:")
+        xpos_label = SimpleText(panel, "XPos:")
+        ypos_label = SimpleText(panel, "YPos:")
+        fsize_label = SimpleText(panel, "Font Size:")
+
+        col_auto = Button(panel, 'Automatic Color', size=(150, -1),
+                            action=self.onHighlightAutoColor)
+        self.ha_label = TextCtrl(panel, '', size=(150, -1),
+                                 action=self.onHighlightValue)
+
+        if self.conf.data is not None:
+            ymax, xmax = self.conf.data.shape[0], self.conf.data.shape[1]
+        else:
+            xmax = ymax = 50000
+        self.ha_xpos = FloatSpin(panel, value=1,
+                                 min_val=0, max_val=xmax+1,
+                                 increment=1, digits=0, size=(80, -1),
+                                 action=self.onHighlightValue)
+        self.ha_ypos = FloatSpin(panel, value=1,
+                                 min_val=0, max_val=ymax+1,
+                                 increment=1, digits=0, size=(80, -1),
+                                 action=self.onHighlightValue)
+
+
+        self.ha_fsize = FloatSpin(panel, value=self.conf.text_fontsize,
+                                 min_val=0, max_val=60, increment=1,
+                                 digits=0, action=self.onHighlightValue)
+
+        self.ha_color = csel.ColourSelect(panel, -1, "", '#E0C030',
+                                          size=(80, -1))
+        self.ha_color.Bind(csel.EVT_COLOURSELECT, self.onHighlightColor)
+
+        self.ha_view = hview = dv.DataViewListCtrl(panel, style=DVSTYLE)
+        hview.SetMinSize((500, 300))
+        hview.AppendTextColumn(' # ', width=40)
+        hview.AppendTextColumn(' Label ', width=150)
+        hview.AppendTextColumn(' X Position', width=80)
+        hview.AppendTextColumn(' Y Position ', width=80)
+        hview.AppendTextColumn(' Color ', width=120)
+        for col in range(5):
+            this = hview.Columns[col]
+            this.Alignment = this.Renderer.Alignment = wx.ALIGN_LEFT
+
+        hview.Bind(dv.EVT_DATAVIEW_SELECTION_CHANGED, self.onHighlightSelect)
+        self.fill_highlight_view()
+
+        irow = 0
+        sizer.Add(SimpleText(panel, 'Highlighted Areas'),
+                  (irow, 0), (1, 4), labstyle, 2)
+        irow += 1
+        sizer.Add(hview,   (irow, 0), (5, 7), labstyle, 2)
+        irow += 5
+        sizer.Add(edit_label,      (irow, 0), (1, 4), labstyle, 2)
+        irow += 1
+        sizer.Add(text_label,     (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.ha_label,  (irow, 1), (1, 3), labstyle, 2)
+        sizer.Add(fsize_label,    (irow, 4), (1, 1), labstyle, 2)
+        sizer.Add(self.ha_fsize,   (irow, 5), (1, 1), labstyle, 2)
+
+        irow += 1
+        sizer.Add(xpos_label,     (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.ha_xpos,   (irow, 1), (1, 1), labstyle, 2)
+        sizer.Add(ypos_label,     (irow, 2), (1, 1), labstyle, 2)
+        sizer.Add(self.ha_ypos,   (irow, 3), (1, 1), labstyle, 2)
+        irow += 1
+        sizer.Add(col_label,       (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.ha_color,   (irow, 1), (1, 1), labstyle, 2)
+        sizer.Add(col_auto,        (irow, 2), (1, 2), labstyle, 2)
+
+        return self.finish_subpanel(panel, sizer)
+
+    def fill_highlight_view(self, event=None):
+        """(re)populate highlight area view from config"""
+        self.ha_view.DeleteAllItems()
+        for i, h in enumerate(self.conf.highlight_areas):
+            area, mask, ltext, color = h
+            label = ltext.get_text()
+            xpos, ypos = [str(int(i)) for i in ltext.get_position()]
+            xcolor = 'auto' if color is None else str(color)
+            self.ha_view.AppendItem((str(i+1), label, xpos, ypos, xcolor))
+
+    def onHighlightValue(self, event=None):
+        row = self.ha_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
+            return
+
+        label = self.ha_label.GetValue()
+        xpos  = self.ha_xpos.GetValue()
+        ypos  = self.ha_ypos.GetValue()
+        fsize = self.ha_fsize.GetValue()
+
+        self.ha_view.SetTextValue(label, row, 1)
+        self.ha_view.SetTextValue(str(int(xpos)), row, 2)
+        self.ha_view.SetTextValue(str(int(ypos)), row, 3)
+
+        self.conf.set_highlight_area(row, label=label,
+                                     xtext=xpos, ytext=ypos, fontsize=fsize)
+
+
+    def onHighlightSelect(self, event=None):
+        row = self.ha_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
+            return
+
+        ha = self.conf.highlight_areas[row]
+        fontsize = ha[2].get_fontsize()
+
+        label = self.ha_view.GetTextValue(row, 1)
+        xpos  = self.ha_view.GetTextValue(row, 2)
+        ypos  = self.ha_view.GetTextValue(row, 3)
+        color = self.ha_view.GetTextValue(row, 4)
+        self.ha_label.SetValue(label)
+        self.ha_xpos.SetValue(int(xpos))
+        self.ha_ypos.SetValue(int(ypos))
+        self.ha_fsize.SetValue(int(fontsize))
+        if color != 'auto':
+            self.ha_color.SetValue(color)
+
+    def onHighlightColor(self, event=None):
+        row = self.ha_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
+            return
+        self.conf.set_highlight_area(row,
+                                     color=hexcolor(self.ha_color.GetValue()[:3]))
+        self.fill_highlight_view()
+        self.ha_view.SelectRow(row)
+
+    def onHighlightAutoColor(self, event=None):
+        row = self.ha_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
+            return
+        self.conf.set_highlight_area(row, auto_color=True)
+        self.fill_highlight_view()
+        self.ha_view.SelectRow(row)
+
     def make_slice_panel(self, parent, font=None):
         panel, sizer = self.begin_subpanel(parent, font=font)
 
@@ -619,7 +801,7 @@ class ImageConfigFrame(wx.Frame):
             conf.scalebar_pixelsize = ystep, xstep
 
 
-        lab_opts = dict(size=(120, -1))
+        lab_opts = {'size': (120, -1)}
         color_label = SimpleText(panel, 'Color: ')
         xpos_label = SimpleText(panel, 'X Position: ')
         ypos_label = SimpleText(panel, 'Y Position: ')
@@ -660,6 +842,7 @@ class ImageConfigFrame(wx.Frame):
                                       labeltext='Label:',
                                       action=self.onScalebarEvents)
 
+
         self.color = csel.ColourSelect(panel,  -1, "",
                                        mpl_color(self.conf.scalebar_color),
                                        size=(50, -1))
@@ -679,6 +862,9 @@ class ImageConfigFrame(wx.Frame):
                                min_val=-dshape[1], **opts)
         self.tyoff = FloatSpin(panel,  value=tyoff, max_val=dshape[0],
                                min_val=-dshape[0], **opts)
+
+        self.t_fsize = FloatSpin(panel, value=self.conf.text_fontsize,
+                                 min_val=0, max_val=60,  **opts)
 
         opts['increment'] = 0.5
         opts['digits'] = 1
@@ -742,8 +928,14 @@ class ImageConfigFrame(wx.Frame):
 
         irow += 1
         sizer.Add(self.show_label,  (irow, 0), (1, 1), labstyle, 2)
-        sizer.Add(self.label.label, (irow, 1), (1, 1), labstyle, 2)
-        sizer.Add(self.label,       (irow, 2), (1, 3), labstyle, 2)
+        irow += 1
+        sizer.Add(self.label.label, (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.label,       (irow, 1), (1, 3), labstyle, 2)
+
+        irow += 1
+        sizer.Add(SimpleText(panel, 'Font Size:'), (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.t_fsize,         (irow, 1), (1, 3), labstyle, 2)
+
 
         irow += 1
         sizer.Add(toff_label,   (irow, 0), (1, 3), labstyle, 2)
@@ -778,6 +970,8 @@ class ImageConfigFrame(wx.Frame):
 
         self.nb.AddPage(self.make_contour_panel(parent=self.nb, font=font),
                         'Contours', True)
+        self.nb.AddPage(self.make_highlight_panel(parent=self.nb, font=font),
+                        'Highlighted Areas', True)
         self.nb.SetSelection(0)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.nb, 1, wx.GROW|wx.ALIGN_LEFT|wx.LEFT|wx.TOP|wx.BOTTOM|wx.EXPAND, 3)
@@ -836,4 +1030,6 @@ class ImageConfigFrame(wx.Frame):
         self.width_label.SetLabel('Width (%s): ' % self.conf.scalebar_units)
 
         self.conf.scalebar_pixelsize =  self.ypix.GetValue(), self.xpix.GetValue()
+
+        self.conf.text_fontsize = self.t_fsize.GetValue()
         self.parent.panel.redraw()
