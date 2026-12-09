@@ -211,7 +211,7 @@ class ImageConfig:
         if label is not None:
             text.set_text(label)
         if fontsize is None:
-            fontsize = self.tex_fontsize
+            fontsize = self.text_fontsize
         text.set_fontsize(fontsize)
 
         if color is None:
@@ -621,9 +621,9 @@ class ImageConfigFrame(wx.Frame):
         ypos_label = SimpleText(panel, "YPos:")
         fsize_label = SimpleText(panel, "Font Size:")
 
-        col_auto = Button(panel, 'Automatic Color', size=(150, -1),
+        col_auto = Button(panel, 'Auto-Select Color', size=(175, -1),
                             action=self.onHighlightAutoColor)
-        self.ha_label = TextCtrl(panel, '', size=(150, -1),
+        self.ha_label = TextCtrl(panel, '', size=(200, -1),
                                  action=self.onHighlightValue)
 
         if self.conf.data is not None:
@@ -649,12 +649,12 @@ class ImageConfigFrame(wx.Frame):
         self.ha_color.Bind(csel.EVT_COLOURSELECT, self.onHighlightColor)
 
         self.ha_view = hview = dv.DataViewListCtrl(panel, style=DVSTYLE)
-        hview.SetMinSize((500, 300))
-        hview.AppendTextColumn(' # ', width=40)
-        hview.AppendTextColumn(' Label ', width=150)
-        hview.AppendTextColumn(' X Position', width=80)
-        hview.AppendTextColumn(' Y Position ', width=80)
-        hview.AppendTextColumn(' Color ', width=120)
+        hview.SetMinSize((550, 350))
+        hview.AppendTextColumn(' # ', width=50)
+        hview.AppendTextColumn(' Label ', width=200)
+        hview.AppendTextColumn(' X Position', width=75)
+        hview.AppendTextColumn(' Y Position ', width=75)
+        hview.AppendTextColumn(' Color ', width=150)
         for col in range(5):
             this = hview.Columns[col]
             this.Alignment = this.Renderer.Alignment = wx.ALIGN_LEFT
