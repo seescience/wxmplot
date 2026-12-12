@@ -4,7 +4,7 @@ import wx.lib.scrolledpanel as scrolled
 import wx.dataview as dv
 
 from math import log10
-
+from colorsys import rgb_to_hsv, hsv_to_rgb
 import numpy as np
 
 import yaml
@@ -89,6 +89,50 @@ Slices_List = ('None', 'X', 'Y')
 RGB_COLORS = ('red', 'green', 'blue')
 
 labstyle = wx.ALIGN_LEFT|wx.ALIGN_CENTER_VERTICAL|wx.ALL
+
+
+def relative_luminance(r: float, g: float, b: float) -> float:
+    """Calculate WCAG relative luminance for r,g,b values (on [0, 1]]"""
+    def lin(col: float) -> float:
+        if col <= 0.04045:
+            return col / 12.92
+        return ((col + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def contrast_ratio(r1, g1, b1, r2, g2, b2) -> float:
+    """Return the WCAG contrast ratio between two hex colors."""
+    lumin1 = relative_luminance(r1, g1, b1)
+    lumin2 = relative_luminance(r2, g2, b2)
+    lighter = max(lumin1, lumin2)
+    darker = min(lumin1, lumin2)
+    return (lighter + 0.05) / (darker + 0.05)
+
+def contrasting_color(r, g, b):
+    """
+    return contrasting r,g,b color
+    Note: values ranging from 0 to 1
+    """
+    if r > 2 or g > 2 or b > 2:
+        r = r/255.0
+        g = g/255.0
+        b = b/255.0
+    h, s, v = rgb_to_hsv(r, g, b)
+    best_wcag, r0, b0, g0 = 0, 0, 0, 0
+    for voff in np.linspace(0.97, 0.02, 12):
+        for hoff in np.linspace(0.97, 0.02, 12):
+            r2, g2, b2 = hsv_to_rgb((h+hoff)%1.0, s, (v+voff)%1.0)
+            wcag = contrast_ratio(r, g, b, r2, g2, b2)
+            diff = abs(r-r2)+abs(b-b2)+abs(b-b2)
+            if wcag > best_wcag:
+                best_wcag = wcag
+                r0, g0, b0 = r2, g2, b2
+            if best_wcag > 6.0:
+                break
+        if best_wcag > 6.0:
+            break
+    return r0, b0, g0
 
 class ImageConfig:
     def __init__(self, axes=None, fig=None, canvas=None):
@@ -218,8 +262,7 @@ class ImageConfig:
             color = ocolor
         if auto_color:
             color = None
-        color = self.get_highlight_color(mask, self.cmap[0],
-                                         color=color)
+        color = self.get_highlight_color(mask, self.cmap[0], color=color)
         text.set_color(color)
         if hasattr(area, 'collections'):
             for w in area.collections:
@@ -227,6 +270,8 @@ class ImageConfig:
         area.set_edgecolor(color)
         self.highlight_areas[index] = (area, mask, text,  color)
         self.canvas.draw()
+        return color
+
 
     def get_highlight_color(self, mask, cmap, color=None):
         """get color for highlighted area to provide decent contrast
@@ -235,7 +280,7 @@ class ImageConfig:
         """
         if color is not None:
             return color
-        rgb = [210, 190, 50]
+        r, g, b = [210, 190, 50]
         if self.data is not None:
             drange = np.ptp(self.data) + 1.e-6
             if len(self.data.shape) == 3 and len(mask.shape) == 2:
@@ -246,13 +291,10 @@ class ImageConfig:
                 dcolor = cmap(self.data.mean()/drange)
             else:
                 dcolor = cmap(self.data[dmask].mean()/drange)
+            r, g, b = contrasting_color(dcolor[0], dcolor[1], dcolor[2])
+            r, g, b = int(r*255), int(b*255), int(g*255)
+        return f'#{r:02x}{g:02x}{b:02x}'
 
-            rgb = [int(i*200)^255 for i in dcolor[:3]]
-            if rgb[0] == rgb[1] and rgb[1] == rgb[2]: # greyscale
-                rgb = [int(rgb[0]+210)%255,
-                       int(rgb[0]+190)%255,
-                       int(rgb[0]+50)%255]
-        return '#%02x%02x%02x' % (rgb[0], rgb[1], rgb[2])
 
     def flip_vert(self):
         "flip image along vertical axis (up/down)"
@@ -626,6 +668,13 @@ class ImageConfigFrame(wx.Frame):
         self.ha_label = TextCtrl(panel, '', size=(200, -1),
                                  action=self.onHighlightValue)
 
+        copy_col = Button(panel, 'Copy Color to Selected', size=(175, -1),
+                            action=self.onCopyColor)
+        copy_fsize = Button(panel, 'Copy FontSize to Selected', size=(175, -1),
+                            action=self.onCopyFontSize)
+
+        sel_all  = Button(panel, 'Select All',  size=(150, -1), action=self.onSelAll)
+        sel_none = Button(panel, 'Select None', size=(150, -1), action=self.onSelNone)
         if self.conf.data is not None:
             ymax, xmax = self.conf.data.shape[0], self.conf.data.shape[1]
         else:
@@ -638,24 +687,24 @@ class ImageConfigFrame(wx.Frame):
                                  min_val=0, max_val=ymax+1,
                                  increment=1, digits=0, size=(80, -1),
                                  action=self.onHighlightValue)
-
-
         self.ha_fsize = FloatSpin(panel, value=self.conf.text_fontsize,
                                  min_val=0, max_val=60, increment=1,
                                  digits=0, action=self.onHighlightValue)
 
-        self.ha_color = csel.ColourSelect(panel, -1, "", '#E0C030',
-                                          size=(80, -1))
+        self.ha_color = csel.ColourSelect(panel, -1, "", '#EEEEEE', size=(80, -1))
         self.ha_color.Bind(csel.EVT_COLOURSELECT, self.onHighlightColor)
+
+        self.ha_selected = {}
 
         self.ha_view = hview = dv.DataViewListCtrl(panel, style=DVSTYLE)
         hview.SetMinSize((550, 350))
-        hview.AppendTextColumn(' # ', width=50)
-        hview.AppendTextColumn(' Label ', width=200)
-        hview.AppendTextColumn(' X Position', width=75)
-        hview.AppendTextColumn(' Y Position ', width=75)
-        hview.AppendTextColumn(' Color ', width=150)
-        for col in range(5):
+        hview.AppendTextColumn('#', width=30)
+        hview.AppendTextColumn('Label ', width=125)
+        hview.AppendTextColumn('X Position', width=65)
+        hview.AppendTextColumn('Y Position ', width=65)
+        hview.AppendTextColumn('Color ', width=90)
+        hview.AppendToggleColumn('Select', width=50)
+        for col in range(6):
             this = hview.Columns[col]
             this.Alignment = this.Renderer.Alignment = wx.ALIGN_LEFT
 
@@ -664,7 +713,10 @@ class ImageConfigFrame(wx.Frame):
 
         irow = 0
         sizer.Add(SimpleText(panel, 'Highlighted Areas'),
-                  (irow, 0), (1, 4), labstyle, 2)
+                  (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(sel_all,  (irow, 2), (1, 2), labstyle, 2)
+        sizer.Add(sel_none,  (irow, 4), (1, 2), labstyle, 2)
+
         irow += 1
         sizer.Add(hview,   (irow, 0), (5, 7), labstyle, 2)
         irow += 5
@@ -680,10 +732,12 @@ class ImageConfigFrame(wx.Frame):
         sizer.Add(self.ha_xpos,   (irow, 1), (1, 1), labstyle, 2)
         sizer.Add(ypos_label,     (irow, 2), (1, 1), labstyle, 2)
         sizer.Add(self.ha_ypos,   (irow, 3), (1, 1), labstyle, 2)
+        sizer.Add(copy_fsize,     (irow, 4), (1, 2), labstyle, 2)
         irow += 1
         sizer.Add(col_label,       (irow, 0), (1, 1), labstyle, 2)
         sizer.Add(self.ha_color,   (irow, 1), (1, 1), labstyle, 2)
         sizer.Add(col_auto,        (irow, 2), (1, 2), labstyle, 2)
+        sizer.Add(copy_col,        (irow, 4), (1, 2), labstyle, 2)
 
         return self.finish_subpanel(panel, sizer)
 
@@ -692,10 +746,12 @@ class ImageConfigFrame(wx.Frame):
         self.ha_view.DeleteAllItems()
         for i, h in enumerate(self.conf.highlight_areas):
             area, mask, ltext, color = h
+            if color is None:
+                color = self.conf.set_highlight_area(i, auto_color=True)
             label = ltext.get_text()
+            sel =  self.ha_selected.get(i+1, False)
             xpos, ypos = [str(int(i)) for i in ltext.get_position()]
-            xcolor = 'auto' if color is None else str(color)
-            self.ha_view.AppendItem((str(i+1), label, xpos, ypos, xcolor))
+            self.ha_view.AppendItem((str(i+1), label, xpos, ypos, str(color), sel))
 
     def onHighlightValue(self, event=None):
         row = self.ha_view.GetSelectedRow()
@@ -734,22 +790,48 @@ class ImageConfigFrame(wx.Frame):
         if color != 'auto':
             self.ha_color.SetValue(color)
 
+    def onSelAll(self, event=None):
+        for row in range(self.ha_view.GetItemCount()):
+            self.ha_view.SetValue(True, row, 5)
+            self.ha_selected.get(row+1, True)
+
+    def onSelNone(self, event=None):
+        for row in range(self.ha_view.GetItemCount()):
+            self.ha_view.SetValue(False, row, 5)
+            self.ha_selected.get(row+1, False)
+
+    def onCopyColor(self, event=None):
+        color = hexcolor(self.ha_color.GetValue()[:3])
+        for row in range(self.ha_view.GetItemCount()):
+            if self.ha_view.GetValue(row, 5):
+                self.conf.set_highlight_area(row, color=color)
+                self.ha_view.SetTextValue(color, row, 4)
+
+    def onCopyFontSize(self, event=None):
+        fsize = self.ha_fsize.GetValue()
+        for row in range(self.ha_view.GetItemCount()):
+            if self.ha_view.GetValue(row, 5):
+                self.conf.set_highlight_area(row, fontsize=fsize)
+
+
     def onHighlightColor(self, event=None):
         row = self.ha_view.GetSelectedRow()
         if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
             return
-        self.conf.set_highlight_area(row,
-                                     color=hexcolor(self.ha_color.GetValue()[:3]))
-        self.fill_highlight_view()
+        color = hexcolor(self.ha_color.GetValue()[:3])
+        self.conf.set_highlight_area(row, color=color)
+        self.ha_view.SetTextValue(color, row, 4)
         self.ha_view.SelectRow(row)
 
     def onHighlightAutoColor(self, event=None):
         row = self.ha_view.GetSelectedRow()
         if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
             return
-        self.conf.set_highlight_area(row, auto_color=True)
-        self.fill_highlight_view()
+        color = self.conf.set_highlight_area(row, auto_color=True)
+        self.ha_view.SetTextValue(color, row, 4)
         self.ha_view.SelectRow(row)
+        self.ha_color.SetColour(color)
+
 
     def make_slice_panel(self, parent, font=None):
         panel, sizer = self.begin_subpanel(parent, font=font)
