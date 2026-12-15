@@ -168,7 +168,8 @@ class ImageConfig:
         self.indices = None
         self.title = 'image'
         self.style = 'image'
-        self.highlight_areas = []
+        self.overlays = []
+        self.overlines = []
         self.ncontour_levels = 10
         self.contour_levels = None
         self.contour_labels = True
@@ -221,9 +222,9 @@ class ImageConfig:
         if hasattr(self, 'image'):
             self.image.set_cmap(curr_cmap)
 
-        if hasattr(self, 'highlight_areas') and hasattr(curr_cmap, '_lut'):
-            for area, mask, text, color in self.highlight_areas:
-                col = self.get_highlight_color(mask, curr_cmap,
+        if hasattr(self, 'overlays') and hasattr(curr_cmap, '_lut'):
+            for area, mask, text, color in self.overlays:
+                col = self.get_overlay_color(mask, curr_cmap,
                                                color=color)
                 area.set(edgecolor=col)
                 text.set(color=col)
@@ -236,14 +237,14 @@ class ImageConfig:
                 except AttributeError:
                     pass
 
-    def set_highlight_area(self, index, label=None, color=None, xtext=None,
+    def set_overlay_area(self, index, label=None, color=None, xtext=None,
                            ytext=None, auto_color=False, fontsize=None):
-        """update label, color, and text posiition of highlighted area,
+        """update label, color, and text posiition of overlayed area,
         by `index`.
 
         Use auto_color=True to use an automatically-set color.
         """
-        area, mask, text, ocolor = self.highlight_areas[index]
+        area, mask, text, ocolor = self.overlays[index]
         x, y = text.get_position()
         if xtext is None:
             xtext = x
@@ -262,19 +263,19 @@ class ImageConfig:
             color = ocolor
         if auto_color:
             color = None
-        color = self.get_highlight_color(mask, self.cmap[0], color=color)
+        color = self.get_overlay_color(mask, self.cmap[0], color=color)
         text.set_color(color)
         if hasattr(area, 'collections'):
             for w in area.collections:
                 w.set_edgecolor(color)
         area.set_edgecolor(color)
-        self.highlight_areas[index] = (area, mask, text,  color)
+        self.overlays[index] = (area, mask, text,  color)
         self.canvas.draw()
         return color
 
 
-    def get_highlight_color(self, mask, cmap, color=None):
-        """get color for highlighted area to provide decent contrast
+    def get_overlay_color(self, mask, cmap, color=None):
+        """get color for overlayed area to provide decent contrast
         with data.
 
         """
@@ -653,7 +654,7 @@ class ImageConfigFrame(wx.Frame):
         return self.finish_subpanel(panel, sizer)
 
 
-    def make_highlight_panel(self, parent, font=None):
+    def make_overlay_panel(self, parent, font=None):
         panel, sizer = self.begin_subpanel(parent, font=font)
 
         edit_label = SimpleText(panel, "Edit Selected Area:")
@@ -664,9 +665,9 @@ class ImageConfigFrame(wx.Frame):
         fsize_label = SimpleText(panel, "Font Size:")
 
         col_auto = Button(panel, 'Auto-Select Color', size=(175, -1),
-                            action=self.onHighlightAutoColor)
-        self.ha_label = TextCtrl(panel, '', size=(200, -1),
-                                 action=self.onHighlightValue)
+                            action=self.onOverlayAutoColor)
+        self.ov_label = TextCtrl(panel, '', size=(200, -1),
+                                 action=self.onOverlayValue)
 
         copy_col = Button(panel, 'Copy Color to Selected', size=(175, -1),
                             action=self.onCopyColor)
@@ -679,24 +680,24 @@ class ImageConfigFrame(wx.Frame):
             ymax, xmax = self.conf.data.shape[0], self.conf.data.shape[1]
         else:
             xmax = ymax = 50000
-        self.ha_xpos = FloatSpin(panel, value=1,
+        self.ov_xpos = FloatSpin(panel, value=1,
                                  min_val=0, max_val=xmax+1,
                                  increment=1, digits=0, size=(80, -1),
-                                 action=self.onHighlightValue)
-        self.ha_ypos = FloatSpin(panel, value=1,
+                                 action=self.onOverlayValue)
+        self.ov_ypos = FloatSpin(panel, value=1,
                                  min_val=0, max_val=ymax+1,
                                  increment=1, digits=0, size=(80, -1),
-                                 action=self.onHighlightValue)
-        self.ha_fsize = FloatSpin(panel, value=self.conf.text_fontsize,
+                                 action=self.onOverlayValue)
+        self.ov_fsize = FloatSpin(panel, value=self.conf.text_fontsize,
                                  min_val=0, max_val=60, increment=1,
-                                 digits=0, action=self.onHighlightValue)
+                                 digits=0, action=self.onOverlayValue)
 
-        self.ha_color = csel.ColourSelect(panel, -1, "", '#EEEEEE', size=(80, -1))
-        self.ha_color.Bind(csel.EVT_COLOURSELECT, self.onHighlightColor)
+        self.ov_color = csel.ColourSelect(panel, -1, "", '#EEEEEE', size=(80, -1))
+        self.ov_color.Bind(csel.EVT_COLOURSELECT, self.onOverlayColor)
 
-        self.ha_selected = {}
+        self.ov_selected = {}
 
-        self.ha_view = hview = dv.DataViewListCtrl(panel, style=DVSTYLE)
+        self.ov_view = hview = dv.DataViewListCtrl(panel, style=DVSTYLE)
         hview.SetMinSize((550, 350))
         hview.AppendTextColumn('#', width=30)
         hview.AppendTextColumn('Label ', width=125)
@@ -708,11 +709,11 @@ class ImageConfigFrame(wx.Frame):
             this = hview.Columns[col]
             this.Alignment = this.Renderer.Alignment = wx.ALIGN_LEFT
 
-        hview.Bind(dv.EVT_DATAVIEW_SELECTION_CHANGED, self.onHighlightSelect)
-        self.fill_highlight_view()
+        hview.Bind(dv.EVT_DATAVIEW_SELECTION_CHANGED, self.onOverlaySelect)
+        self.fill_overlay_view()
 
         irow = 0
-        sizer.Add(SimpleText(panel, 'Highlighted Areas'),
+        sizer.Add(SimpleText(panel, 'Overlayed Areas'),
                   (irow, 0), (1, 1), labstyle, 2)
         sizer.Add(sel_all,  (irow, 2), (1, 2), labstyle, 2)
         sizer.Add(sel_none,  (irow, 4), (1, 2), labstyle, 2)
@@ -723,114 +724,114 @@ class ImageConfigFrame(wx.Frame):
         sizer.Add(edit_label,      (irow, 0), (1, 4), labstyle, 2)
         irow += 1
         sizer.Add(text_label,     (irow, 0), (1, 1), labstyle, 2)
-        sizer.Add(self.ha_label,  (irow, 1), (1, 3), labstyle, 2)
+        sizer.Add(self.ov_label,  (irow, 1), (1, 3), labstyle, 2)
         sizer.Add(fsize_label,    (irow, 4), (1, 1), labstyle, 2)
-        sizer.Add(self.ha_fsize,   (irow, 5), (1, 1), labstyle, 2)
+        sizer.Add(self.ov_fsize,   (irow, 5), (1, 1), labstyle, 2)
 
         irow += 1
         sizer.Add(xpos_label,     (irow, 0), (1, 1), labstyle, 2)
-        sizer.Add(self.ha_xpos,   (irow, 1), (1, 1), labstyle, 2)
+        sizer.Add(self.ov_xpos,   (irow, 1), (1, 1), labstyle, 2)
         sizer.Add(ypos_label,     (irow, 2), (1, 1), labstyle, 2)
-        sizer.Add(self.ha_ypos,   (irow, 3), (1, 1), labstyle, 2)
+        sizer.Add(self.ov_ypos,   (irow, 3), (1, 1), labstyle, 2)
         sizer.Add(copy_fsize,     (irow, 4), (1, 2), labstyle, 2)
         irow += 1
         sizer.Add(col_label,       (irow, 0), (1, 1), labstyle, 2)
-        sizer.Add(self.ha_color,   (irow, 1), (1, 1), labstyle, 2)
+        sizer.Add(self.ov_color,   (irow, 1), (1, 1), labstyle, 2)
         sizer.Add(col_auto,        (irow, 2), (1, 2), labstyle, 2)
         sizer.Add(copy_col,        (irow, 4), (1, 2), labstyle, 2)
 
         return self.finish_subpanel(panel, sizer)
 
-    def fill_highlight_view(self, event=None):
-        """(re)populate highlight area view from config"""
-        self.ha_view.DeleteAllItems()
-        for i, h in enumerate(self.conf.highlight_areas):
+    def fill_overlay_view(self, event=None):
+        """(re)populate overlay area view from config"""
+        self.ov_view.DeleteAllItems()
+        for i, h in enumerate(self.conf.overlays):
             area, mask, ltext, color = h
             if color is None:
-                color = self.conf.set_highlight_area(i, auto_color=True)
+                color = self.conf.set_overlay_area(i, auto_color=True)
             label = ltext.get_text()
-            sel =  self.ha_selected.get(i+1, False)
+            sel =  self.ov_selected.get(i+1, False)
             xpos, ypos = [str(int(i)) for i in ltext.get_position()]
-            self.ha_view.AppendItem((str(i+1), label, xpos, ypos, str(color), sel))
+            self.ov_view.AppendItem((str(i+1), label, xpos, ypos, str(color), sel))
 
-    def onHighlightValue(self, event=None):
-        row = self.ha_view.GetSelectedRow()
-        if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
+    def onOverlayValue(self, event=None):
+        row = self.ov_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.overlays):
             return
 
-        label = self.ha_label.GetValue()
-        xpos  = self.ha_xpos.GetValue()
-        ypos  = self.ha_ypos.GetValue()
-        fsize = self.ha_fsize.GetValue()
+        label = self.ov_label.GetValue()
+        xpos  = self.ov_xpos.GetValue()
+        ypos  = self.ov_ypos.GetValue()
+        fsize = self.ov_fsize.GetValue()
 
-        self.ha_view.SetTextValue(label, row, 1)
-        self.ha_view.SetTextValue(str(int(xpos)), row, 2)
-        self.ha_view.SetTextValue(str(int(ypos)), row, 3)
+        self.ov_view.SetTextValue(label, row, 1)
+        self.ov_view.SetTextValue(str(int(xpos)), row, 2)
+        self.ov_view.SetTextValue(str(int(ypos)), row, 3)
 
-        self.conf.set_highlight_area(row, label=label,
+        self.conf.set_overlay_area(row, label=label,
                                      xtext=xpos, ytext=ypos, fontsize=fsize)
 
 
-    def onHighlightSelect(self, event=None):
-        row = self.ha_view.GetSelectedRow()
-        if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
+    def onOverlaySelect(self, event=None):
+        row = self.ov_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.overlays):
             return
 
-        ha = self.conf.highlight_areas[row]
+        ha = self.conf.overlays[row]
         fontsize = ha[2].get_fontsize()
 
-        label = self.ha_view.GetTextValue(row, 1)
-        xpos  = self.ha_view.GetTextValue(row, 2)
-        ypos  = self.ha_view.GetTextValue(row, 3)
-        color = self.ha_view.GetTextValue(row, 4)
-        self.ha_label.SetValue(label)
-        self.ha_xpos.SetValue(int(xpos))
-        self.ha_ypos.SetValue(int(ypos))
-        self.ha_fsize.SetValue(int(fontsize))
+        label = self.ov_view.GetTextValue(row, 1)
+        xpos  = self.ov_view.GetTextValue(row, 2)
+        ypos  = self.ov_view.GetTextValue(row, 3)
+        color = self.ov_view.GetTextValue(row, 4)
+        self.ov_label.SetValue(label)
+        self.ov_xpos.SetValue(int(xpos))
+        self.ov_ypos.SetValue(int(ypos))
+        self.ov_fsize.SetValue(int(fontsize))
         if color != 'auto':
-            self.ha_color.SetValue(color)
+            self.ov_color.SetValue(color)
 
     def onSelAll(self, event=None):
-        for row in range(self.ha_view.GetItemCount()):
-            self.ha_view.SetValue(True, row, 5)
-            self.ha_selected.get(row+1, True)
+        for row in range(self.ov_view.GetItemCount()):
+            self.ov_view.SetValue(True, row, 5)
+            self.ov_selected.get(row+1, True)
 
     def onSelNone(self, event=None):
-        for row in range(self.ha_view.GetItemCount()):
-            self.ha_view.SetValue(False, row, 5)
-            self.ha_selected.get(row+1, False)
+        for row in range(self.ov_view.GetItemCount()):
+            self.ov_view.SetValue(False, row, 5)
+            self.ov_selected.get(row+1, False)
 
     def onCopyColor(self, event=None):
-        color = hexcolor(self.ha_color.GetValue()[:3])
-        for row in range(self.ha_view.GetItemCount()):
-            if self.ha_view.GetValue(row, 5):
-                self.conf.set_highlight_area(row, color=color)
-                self.ha_view.SetTextValue(color, row, 4)
+        color = hexcolor(self.ov_color.GetValue()[:3])
+        for row in range(self.ov_view.GetItemCount()):
+            if self.ov_view.GetValue(row, 5):
+                self.conf.set_overlay_area(row, color=color)
+                self.ov_view.SetTextValue(color, row, 4)
 
     def onCopyFontSize(self, event=None):
-        fsize = self.ha_fsize.GetValue()
-        for row in range(self.ha_view.GetItemCount()):
-            if self.ha_view.GetValue(row, 5):
-                self.conf.set_highlight_area(row, fontsize=fsize)
+        fsize = self.ov_fsize.GetValue()
+        for row in range(self.ov_view.GetItemCount()):
+            if self.ov_view.GetValue(row, 5):
+                self.conf.set_overlay_area(row, fontsize=fsize)
 
 
-    def onHighlightColor(self, event=None):
-        row = self.ha_view.GetSelectedRow()
-        if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
+    def onOverlayColor(self, event=None):
+        row = self.ov_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.overlays):
             return
-        color = hexcolor(self.ha_color.GetValue()[:3])
-        self.conf.set_highlight_area(row, color=color)
-        self.ha_view.SetTextValue(color, row, 4)
-        self.ha_view.SelectRow(row)
+        color = hexcolor(self.ov_color.GetValue()[:3])
+        self.conf.set_overlay_area(row, color=color)
+        self.ov_view.SetTextValue(color, row, 4)
+        self.ov_view.SelectRow(row)
 
-    def onHighlightAutoColor(self, event=None):
-        row = self.ha_view.GetSelectedRow()
-        if row == wx.NOT_FOUND or row >= len(self.conf.highlight_areas):
+    def onOverlayAutoColor(self, event=None):
+        row = self.ov_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.overlays):
             return
-        color = self.conf.set_highlight_area(row, auto_color=True)
-        self.ha_view.SetTextValue(color, row, 4)
-        self.ha_view.SelectRow(row)
-        self.ha_color.SetColour(color)
+        color = self.conf.set_overlay_area(row, auto_color=True)
+        self.ov_view.SetTextValue(color, row, 4)
+        self.ov_view.SelectRow(row)
+        self.ov_color.SetColour(color)
 
 
     def make_slice_panel(self, parent, font=None):
@@ -1052,8 +1053,8 @@ class ImageConfigFrame(wx.Frame):
 
         self.nb.AddPage(self.make_contour_panel(parent=self.nb, font=font),
                         'Contours', True)
-        self.nb.AddPage(self.make_highlight_panel(parent=self.nb, font=font),
-                        'Highlighted Areas', True)
+        self.nb.AddPage(self.make_overlay_panel(parent=self.nb, font=font),
+                        'Overlays', True)
         self.nb.SetSelection(0)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.nb, 1, wx.GROW|wx.ALIGN_LEFT|wx.LEFT|wx.TOP|wx.BOTTOM|wx.EXPAND, 3)
