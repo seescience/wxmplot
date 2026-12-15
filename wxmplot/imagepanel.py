@@ -93,7 +93,7 @@ class ImagePanel(BasePanel):
         conf = self.conf
         conf.log_scale = False
         conf.show_axis = show_axis
-        conf.highlight_areas = []
+        conf.overlays = []
         if 1 in data.shape:
             data = data.squeeze()
         self.data_range = [0, data.shape[1], 0, data.shape[0]]
@@ -239,7 +239,65 @@ class ImagePanel(BasePanel):
     def add_highlight_area(self, mask, label=None, color=None, icol=0,
                            use_label_index=False, xpos=None, ypos=None,
                            xoff=0, yoff=0, fontsize=None):
-        """add a highlighted area -- outline an arbitrarily shape --
+        """back compat for add_overlay_area"""
+        self.add_overlay_area(mask, label=label, color=color, icol=0,
+                              use_label_index=use_label_index, xpos=xpos, ypos=ypos,
+                              xoff=xoff, yoff=yoff, fontsize=fontsize)
+
+    def add_overlay(self, form='blob', x0=None, y0=None, x1=None, y1=None,
+                    mask=None, label=None, color=None,
+                    xpos=None, ypos=None, fontsize=None):
+        """add a labeled overlay
+        Arguments
+        ---------
+        form, str: one of 'point', 'rectangle', 'circle', 'ellipse', 'blob'
+        x0, int or None: first x point  (center x for circle, ellipse)
+        y0, int or None: first y point  (center x for circle, ellipse)
+        x1, int or None: second x point (diameter for circle)
+        y1, int or None: second y point (vertical axis length for ellipse)
+        mask, ndarray or None: mask for blob
+        label, text or None:  text label
+        color, color or None: overlay and text color
+        xpos, int or None: x pixel for start of label
+        ypos, int or None: y pixel for start of label
+        fontsize, int or None: fontsize for label
+        """
+
+        if form ==  'line':
+            print('line overlays not yet supported... coming soon')
+            return
+
+        if form == 'blob':
+            if mask is None:
+                raise ValueError("add_overlay with `form='blob'` needs a mask")
+        else:
+            mask = np.zeros(self.conf.data.shape, dtype=np.int32)
+            if form == 'rectangle':
+                mask[y0:y1, x0:x1] = 1
+            elif form in ('point', 'pixel'):
+                mask[y0, x0] = 1
+            elif form in ('circle', 'ellipse'):
+                if x1 is None:
+                    x1 = 2.000001
+                x1 = max(x1, 2.000001)
+                if form == 'circle' or y1 is None:
+                    y1 = x1
+                rx, ry = x1/1.999999, y1/1.999999
+                for x in range(int(x0-rx-1), int(x0+rx+1)):
+                    for y in range(int(y0-ry-1), int(y0+ry+1)):
+                        d = ((x-x0)/rx)**2 + ((y-y0)/ry)**2
+                        if d < 1.0:
+                            mask[y,x] = 1
+
+        self.add_overlay_area(mask, label=label, color=color,
+                              xpos=xpos, ypos=ypos, fontsize=fontsize)
+
+
+    def add_overlay_area(self, mask, label=None, color=None, icol=0,
+                           use_label_index=False,
+                           xpos=None, ypos=None,
+                           xoff=0, yoff=0, fontsize=None):
+        """add a overlay area -- outline an arbitrarily shape --
         as if drawn from a Lasso event.
         This takes a mask, which should be a boolean array of the
         same shape as the image.
@@ -265,7 +323,7 @@ class ImagePanel(BasePanel):
         if ypos is None:
             ypos = y + yoff
         if label is None or use_label_index:
-            label = f'{1+len(self.conf.highlight_areas)}'
+            label = f'{1+len(self.conf.overlay_areas)}'
 
         if not hasattr(cmap, '_lut'):
             try:
@@ -273,12 +331,12 @@ class ImagePanel(BasePanel):
             except:
                 pass
 
-        col = self.conf.get_highlight_color(mask, cmap, color=color)
+        col = self.conf.get_overlay_color(mask, cmap, color=color)
         if fontsize is None:
             fontsize = self.conf.text_fontsize
         htext = self.axes.text(xpos, ypos, label, color=col,
                                size=fontsize)
-        self.conf.highlight_areas.append((area, mask, htext, color))
+        self.conf.overlays.append((area, mask, htext, color))
         if col is not None:
             if hasattr(area, 'collections'):
                 for l in area.collections:
@@ -286,9 +344,9 @@ class ImagePanel(BasePanel):
             area.set_edgecolor(col)
         self.canvas.draw()
 
-    def clear_highlight_areas(self):
-        """clear all highlighted areas"""
-        for adat in self.conf.highlight_areas:
+    def clear_overlays(self):
+        """clear all overlays"""
+        for adat in self.conf.overlays:
             area = adat[0]
             mtext = adat[2]
             if hasattr(area, 'collections'):
@@ -300,7 +358,7 @@ class ImagePanel(BasePanel):
             area.remove()
             mtext.remove()
 
-        self.conf.highlight_areas = []
+        self.conf.overlays = []
         self.canvas.draw()
 
     def set_viewlimits(self, axes=None):
