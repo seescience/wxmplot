@@ -302,9 +302,9 @@ class ImagePanel(BasePanel):
         This takes a mask, which should be a boolean array of the
         same shape as the image.
         """
-        patch = mask * np.ones(mask.shape) * 0.9
         cmap = self.conf.cmap[icol]
-        area = self.axes.contour(patch, cmap=cmap, levels=[0, 1])
+        patch = mask * np.ones(mask.shape) * 0.9
+        patch = self.axes.contour(patch, cmap=cmap, levels=[0, 1])
         bmask = np.where(mask)
 
         try:
@@ -336,26 +336,26 @@ class ImagePanel(BasePanel):
             fontsize = self.conf.text_fontsize
         htext = self.axes.text(xpos, ypos, label, color=col,
                                size=fontsize)
-        self.conf.overlays.append((area, mask, htext, color))
+        self.conf.overlays.append((patch, mask, htext, color))
         if col is not None:
-            if hasattr(area, 'collections'):
-                for l in area.collections:
+            if hasattr(patch, 'collections'):
+                for l in patch.collections:
                     l.set_edgecolor(col)
-            area.set_edgecolor(col)
+            patch.set_edgecolor(col)
         self.canvas.draw()
 
     def clear_overlays(self):
         """clear all overlays"""
         for adat in self.conf.overlays:
-            area = adat[0]
+            patch = adat[0]
             mtext = adat[2]
-            if hasattr(area, 'collections'):
-                for w in area.collections:
+            if hasattr(patch, 'collections'):
+                for w in patch.collections:
                     w.remove()
-            if hasattr(area, 'labelTexts'):
-                for w in area.labelTexts:
+            if hasattr(patch, 'labelTexts'):
+                for w in patch.labelTexts:
                     w.remove()
-            area.remove()
+            patch.remove()
             mtext.remove()
 
         self.conf.overlays = []
@@ -411,6 +411,7 @@ class ImagePanel(BasePanel):
     def BuildPanel(self):
         """ builds basic GUI panel and popup menu"""
         figsize = (1.0*self.size[0]/self.dpi, 1.0*self.size[1]/self.dpi)
+
         self.fig   = Figure(figsize, dpi=self.dpi)
         self.gridspec = GridSpec(1,1)
         self.axes  = self.fig.add_subplot(self.gridspec[0],
@@ -420,14 +421,20 @@ class ImagePanel(BasePanel):
         self.conf.axes  = self.axes
         self.conf.fig   = self.fig
         self.conf.canvas= self.canvas
-
+        # print(f"Image Panel {figsize=} {self.dpi=} {self.size=}", self.fig)
         # self.canvas.SetCursor(wx.StockCursor(wx.CURSOR_ARROW))
         # This way of adding to sizer allows resizing
         sizer = wx.BoxSizer(wx.HORIZONTAL)
-        sizer.Add(self.canvas, 1, wx.ALL|wx.GROW)
+        sizer.Add(self.canvas, 1, wx.ALL|wx.GROW, 1)
         self.SetSizer(sizer)
         self.SetSize(self.GetBestVirtualSize())
         self.addCanvasEvents()
+        self.SetMinSize((250, 250))
+        self.Bind(wx.EVT_SIZE, self.onResize)
+
+    def onResize(self, evt=None, **kws):
+        evt.Skip()
+
 
     def BuildPopup(self):
         # build pop-up menu for right-click display

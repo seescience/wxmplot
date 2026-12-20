@@ -355,7 +355,7 @@ Keyboard Shortcuts:   (For Mac OSX, replace 'Ctrl' with 'Apple')
 """
 
     def __init__(self, parent=None, size=(800, 650), lasso_callback=None,
-                 mode='intensity', show_xsections=False,
+                 mode='intensity', show_xsections=False, dpi=150,
                  cursor_labels=None, output_title='Image', subtitles=None,
                  user_menus=None, title='Image Display Frame', **kws):
 
@@ -387,7 +387,7 @@ Keyboard Shortcuts:   (For Mac OSX, replace 'Ctrl' with 'Apple')
         self.bgcol = rgb2hex(self.GetBackgroundColour()[:3])
 
         self.panel = ImagePanel(self, data_callback=self.onDataChange,
-                                size=(650, 650), dpi=100,
+                                size=(650, 650), dpi=dpi,
                                 lasso_callback=self.onLasso,
                                 output_title=self.output_title)
 

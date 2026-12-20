@@ -223,28 +223,28 @@ class ImageConfig:
             self.image.set_cmap(curr_cmap)
 
         if hasattr(self, 'overlays') and hasattr(curr_cmap, '_lut'):
-            for area, mask, text, color in self.overlays:
+            for patch, mask, text, color in self.overlays:
                 col = self.get_overlay_color(mask, curr_cmap,
                                                color=color)
-                area.set(edgecolor=col)
+                patch.set(edgecolor=col)
                 text.set(color=col)
 
-                for w in area.labelTexts:
+                for w in patch.labelTexts:
                     w.set_color(col)
                 try:
-                    for w in area.collections:
+                    for w in patch.collections:
                         w.set_edgecolor(col)
                 except AttributeError:
                     pass
 
-    def set_overlay_area(self, index, label=None, color=None, xtext=None,
+    def update_overlay(self, index, label=None, color=None, xtext=None,
                            ytext=None, auto_color=False, fontsize=None):
         """update label, color, and text posiition of overlayed area,
         by `index`.
 
         Use auto_color=True to use an automatically-set color.
         """
-        area, mask, text, ocolor = self.overlays[index]
+        patch, mask, text, ocolor = self.overlays[index]
         x, y = text.get_position()
         if xtext is None:
             xtext = x
@@ -269,7 +269,7 @@ class ImageConfig:
             for w in area.collections:
                 w.set_edgecolor(color)
         area.set_edgecolor(color)
-        self.overlays[index] = (area, mask, text,  color)
+        self.overlays[index] = (patch, mask, text,  color)
         self.canvas.draw()
         return color
 
@@ -746,9 +746,9 @@ class ImageConfigFrame(wx.Frame):
         """(re)populate overlay area view from config"""
         self.ov_view.DeleteAllItems()
         for i, h in enumerate(self.conf.overlays):
-            area, mask, ltext, color = h
+            patch, mask, ltext, color = h
             if color is None:
-                color = self.conf.set_overlay_area(i, auto_color=True)
+                color = self.conf.update_overlay(i, auto_color=True)
             label = ltext.get_text()
             sel =  self.ov_selected.get(i+1, False)
             xpos, ypos = [str(int(i)) for i in ltext.get_position()]
@@ -768,7 +768,7 @@ class ImageConfigFrame(wx.Frame):
         self.ov_view.SetTextValue(str(int(xpos)), row, 2)
         self.ov_view.SetTextValue(str(int(ypos)), row, 3)
 
-        self.conf.set_overlay_area(row, label=label,
+        self.conf.update_overlay(row, label=label,
                                      xtext=xpos, ytext=ypos, fontsize=fsize)
 
 
@@ -805,14 +805,14 @@ class ImageConfigFrame(wx.Frame):
         color = hexcolor(self.ov_color.GetValue()[:3])
         for row in range(self.ov_view.GetItemCount()):
             if self.ov_view.GetValue(row, 5):
-                self.conf.set_overlay_area(row, color=color)
+                self.conf.update_overlay(row, color=color)
                 self.ov_view.SetTextValue(color, row, 4)
 
     def onCopyFontSize(self, event=None):
         fsize = self.ov_fsize.GetValue()
         for row in range(self.ov_view.GetItemCount()):
             if self.ov_view.GetValue(row, 5):
-                self.conf.set_overlay_area(row, fontsize=fsize)
+                self.conf.update_overlay(row, fontsize=fsize)
 
 
     def onOverlayColor(self, event=None):
@@ -820,7 +820,7 @@ class ImageConfigFrame(wx.Frame):
         if row == wx.NOT_FOUND or row >= len(self.conf.overlays):
             return
         color = hexcolor(self.ov_color.GetValue()[:3])
-        self.conf.set_overlay_area(row, color=color)
+        self.conf.update_overlay(row, color=color)
         self.ov_view.SetTextValue(color, row, 4)
         self.ov_view.SelectRow(row)
 
@@ -828,7 +828,7 @@ class ImageConfigFrame(wx.Frame):
         row = self.ov_view.GetSelectedRow()
         if row == wx.NOT_FOUND or row >= len(self.conf.overlays):
             return
-        color = self.conf.set_overlay_area(row, auto_color=True)
+        color = self.conf.update_overlay(row, auto_color=True)
         self.ov_view.SetTextValue(color, row, 4)
         self.ov_view.SelectRow(row)
         self.ov_color.SetColour(color)
