@@ -265,10 +265,10 @@ class ImageConfig:
             color = None
         color = self.get_overlay_color(mask, self.cmap[0], color=color)
         text.set_color(color)
-        if hasattr(area, 'collections'):
-            for w in area.collections:
+        if hasattr(patch, 'collections'):
+            for w in patch.collections:
                 w.set_edgecolor(color)
-        area.set_edgecolor(color)
+        patch.set_edgecolor(color)
         self.overlays[index] = (patch, mask, text,  color)
         self.canvas.draw()
         return color
