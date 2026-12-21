@@ -344,6 +344,9 @@ class ImagePanel(BasePanel):
             patch.set_edgecolor(col)
         self.canvas.draw()
 
+    def clear_highlight_areas(self):
+        self.clear_overlays()
+
     def clear_overlays(self):
         """clear all overlays"""
         for adat in self.conf.overlays:
