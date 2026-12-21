@@ -222,6 +222,23 @@ gives:
    :width: 85 %
 
 
+
+Image with Overlays
+--------------------------------------
+
+Addingg rectangular, circular, elliptical, or single point overlays
+can be added to an image with the `ImagePanel.add_overlay` method.
+
+
+
+.. literalinclude:: ../examples/image_with_overlays.py
+
+gives:
+
+.. image:: images/imshow_with_overlays.png
+   :width: 85 %
+
+
 3-Color Image
 -----------------
 

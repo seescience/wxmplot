@@ -315,6 +315,105 @@ string.  Wether this actually works well will depend on the ability of
 this function to parse and interpret the date strings used.
 
 
+.. _plotconfig:
+
+Configuring Line Plots
+==============================================
+
+As mentioned in the :ref:`ch_overview`, after a Line Plot is
+displayed, there are many ways that the end user can customize and
+alter details of the plotted results.
+Using the Menu Options -> Configure Plot, or [Ctrl-K], will bring up
+
+the *Plot Configuration Window*.  This is a tabbed window frame with 4
+panels to allow the user to configure essentially every aspect of the
+plot:
+
+    * Colors and Line Properties
+    * Ranges and Margins
+    * Text, Labels, and Legend
+    * Scatterplot displays
+
+each of these is shown and described in some details below.
+
+Color and Line Properties
+-------------------------
+
+The **Colors and Line Properties** tab of the *Plot Configuration Window*
+allows the user to configure the basic colors for the plot.  This includes
+setting the plotting theme.  Selecting any of the available themes (there
+are more than 25 themes available, about half of them derived from Seaborn)
+will reset all the default colors for the plot components and for each line
+trace, and many of the resource settings of `matplotlib`.  The themes and
+their color selections are carefully chosen to make pleasing and
+informative color choices, some with special attention to color-blindness.
+
+Aside from the theme choices, the user can change the colors for Text,
+Grid, Background, and Outer Frame, and also select whether the Grid is
+shown, whether the Legend is Shown, and whether the Top and Right Axes
+Spines are shown. In addition, the user can set the any of the following
+attributes for each trace: the label, color, the transparency of the color,
+line style, line width, symbol to use for a marker, marker size, z-order,
+and join style for each trace drawn, and whether the plot will fill the
+plot area to zero.  Starting from the good default values set by the
+pre-defined themes, this gives the end-user control over nearly every
+aspect of the plot displaying their data.
+
+.. image:: images/PlotConfig_LineProps.png
+   :width: 95 %
+
+
+Ranges and Margins Properties
+-----------------------------
+
+The **Ranges and Margins** tab allows the user to change the display data
+ranges and the outer margins of the plot.  Here, the user can also select a
+Linear or Log scale for the X and Y axes.
+
+The user can set the Plot Boundaries -- exact X and Y ranges for the plot,
+or use the values of the data range.  By default, the range shown is the
+data range padded by a few percent so that all the data is fully displayed.
+The user can change the "padding percentage", or explicitly set each of the
+view limits.
+
+Finally, the user can fine-tune the margins around the plot. By default
+these are chosen to give a small but noticeable empty space around the edge
+of the plot. If the user wants the Plot Legend to be off to the side or on
+top of the plot, they may need to adjust these margins.
+
+.. image:: images/PlotConfig_Ranges.png
+   :width: 95 %
+
+
+Text Properties
+---------------
+
+The **Text and Labels** tab allows the user to set the title and labels for
+the X and Y axes, and to adjust the font size for these text components.
+Here, the details of the Legend can also be customized: whether it is
+shown, its location, and whether the legend entries can be clicked on to
+toggle the display of the corresponding line.  To be clear, the text for
+the labels here is sent directly to matplotlib, and so can use its ability
+to render LaTeX (or, most of it) for displaying mathematical notation and
+symbols.
+
+
+.. image:: images/PlotConfig_Text.png
+   :width: 95 %
+
+
+
+ScatterPlot Properties
+----------------------
+
+The **Scatterplot** tab allows the user to set the colors and marker sizes
+for scatter plots.
+
+
+.. image:: images/PlotConfig_Scatter.png
+   :width: 95 %
+
+
 
 :class:`PlotPanel` methods
 =============================================

@@ -36,6 +36,46 @@ manipulate the displayed image, as will be discussed below.
    attributes.
 
 
+.. _imageconfig:
+
+Image Configuration Window
+-----------------------------
+
+
+.. image:: images/ImageConfig.png
+   :width: 75 %
+
+
+Most of options for working with images and contour maps can be found from
+the main window or menu selections, but some options need more specialized
+configurations that can be accessed from the Image Configuration Window
+([Ctrl-K]).  Here, the user can select the number of levels for contour
+plots, and whether the contour line will show intensity values.  For the
+X/Y slices, the user can select which slice is shown and also whether the
+slice shown sums over more than one pixel across the dimension chosen which
+can be useful for smoothing out noisy images.
+
+
+There are several options for configuring a scalebar to show on the image.
+The user can set the pixel size in the units of their choice, and then set
+the size of the scalebar in those units.  The position and color of the
+scalebar and the text label to go below the scalebar can be set.  The
+example shown above asserts that the pixel size is 0.1 mm, and will create
+a 1 mm scalebar in the lower left of the image, as shown below:
+
+
+.. image:: images/imshow_scalebar.png
+   :width: 95 %
+
+
+Configuring Overlays
+-----------------------------
+
+.. image:: images/ImageConfig_overlays.png
+   :width: 75 %
+
+
+
 :class:`ImagePanel` methods
 ===================================
 
@@ -57,7 +97,13 @@ manipulate the displayed image, as will be discussed below.
 
 .. method:: redraw()
 
-  redraw the image, as when the configuration attributes have been changed.
+  redraw the image, as when the configuration attributes have been
+  changed.
+
+.. method:: add_overlay()
+
+  add overlay to image.
+
 
 :class:`ImagePanel` callback attributes
 =========================================
