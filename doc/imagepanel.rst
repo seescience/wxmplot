@@ -55,7 +55,6 @@ X/Y slices, the user can select which slice is shown and also whether the
 slice shown sums over more than one pixel across the dimension chosen which
 can be useful for smoothing out noisy images.
 
-
 There are several options for configuring a scalebar to show on the image.
 The user can set the pixel size in the units of their choice, and then set
 the size of the scalebar in those units.  The position and color of the
@@ -67,13 +66,19 @@ a 1 mm scalebar in the lower left of the image, as shown below:
 .. image:: images/imshow_scalebar.png
    :width: 95 %
 
+.. _imageconfig_overlays:
 
 Configuring Overlays
 -----------------------------
 
+Overlays added with `ImagePanel.add_overlay()` can be configured by
+users with the "Overlays" tab from the configuration window.
+
 .. image:: images/ImageConfig_overlays.png
    :width: 75 %
 
+From this window, the user can change the colors and text, font size,
+and placement of labels for overlays.
 
 
 :class:`ImagePanel` methods
