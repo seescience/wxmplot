@@ -34,7 +34,7 @@ class TestFrame(wx.Frame):
         btn2 = wx.Button(panel, -1, 'stop scrolling', size=(-1,-1))
         btn2.Bind(wx.EVT_BUTTON,self.onStop)
 
-        self.msg = wx.StaticText(panel, label='000 images in 00.0000 seconds ',  size=(500, -1))
+        self.msg = wx.StaticText(panel, label='0 images in 0.00 seconds: 0 fps',  size=(600, -1))
 
         panelsizer.Add(btn, 0, wx.ALIGN_LEFT|wx.ALIGN_CENTER|wx.LEFT, 5)
         panelsizer.Add(btn2, 0, wx.ALIGN_LEFT|wx.ALIGN_CENTER|wx.LEFT, 5)
@@ -64,7 +64,7 @@ class TestFrame(wx.Frame):
                     dat += np.random.normal(scale=0.12, size=(nx, ny))
                     self.arrays.append(dat)
         shuffle(self.arrays)
-        print("Built %d arrays, shape=%s" % (len(self.arrays), repr(dat.shape)))
+        print(f"Built {len(self.arrays)} arrays, shape={repr(dat.shape)}")
 
     def ShowImageFrame(self):
         if self.imageframe is None:
@@ -80,8 +80,8 @@ class TestFrame(wx.Frame):
 
     def onTimer(self, event):
         self.count += 1
-        message = " %d images in %.3f sec" % (self.count,
-                                              time.time()-self.t0)
+        delt = time.time()-self.t0
+        message = f" {self.count} images in {delt:.3f} seconds:  {(self.count/delt):.1f} fps"
         self.msg.SetLabel(message)
         wx.CallAfter(self.imageframe.panel.update_image,
                      self.arrays[self.count % len(self.arrays)])
