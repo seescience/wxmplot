@@ -46,6 +46,10 @@ Image Configuration Window
    :width: 75 %
 
 
+.. image:: images/ImageConfig_CMaps.png
+   :width: 75 %
+
+
 Most of options for working with images and contour maps can be found from
 the main window or menu selections, but some options need more specialized
 configurations that can be accessed from the Image Configuration Window
@@ -71,18 +75,23 @@ a 1 mm scalebar in the lower left of the image, as shown below:
 Configuring Overlays
 -----------------------------
 
-Overlays added with `ImagePanel.add_overlay()` and
-`ImagePanel.add_overlay_line()` can be configured by users with the
-"Overlays" tab from the configuration window.
+Overlay shapes can be added with `ImagePanel.add_overlay()` and
+Overlay lines can be added with  `ImagePanel.add_overlay_line()` can
+be configured by users with the "Overlays" tab from the configuration
+window.
 
 .. image:: images/ImageConfig_overlays.png
    :width: 75 %
 
-From this window, the user can change the colors and text, font size,
-and placement of labels for overlays.  Overlayed lines are listed in a
-separate table below the overlayed areas, where the label, color, line
-width, and end points of each line can be changed, and where a line can be
-deleted.
+.. image:: images/ImageConfig_overlines.png
+   :width: 75 %
+
+The Image Configuration panels to configure overlay shapes and overlay
+lines are shown above From these window, the user can change the
+colors and text, font size, and placement of labels for overlays.
+Overlayed lines are listed in a separate table below the overlayed
+areas, where the label, color, line width, and end points of each line
+can be changed, and where a line can be deleted.
 
 
 :class:`ImagePanel` methods
