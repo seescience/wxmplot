@@ -226,8 +226,9 @@ gives:
 Image with Overlays
 --------------------------------------
 
-Addingg rectangular, circular, elliptical, or single point overlays
-can be added to an image with the `ImagePanel.add_overlay` method.
+Rectangular, circular, elliptical, or single point overlays, arbitrary
+areas given by a mask, and lines can be added to an image with the
+`ImagePanel.add_overlay` and `ImagePanel.add_overlay_line` methods.
 
 
 

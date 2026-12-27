@@ -71,14 +71,18 @@ a 1 mm scalebar in the lower left of the image, as shown below:
 Configuring Overlays
 -----------------------------
 
-Overlays added with `ImagePanel.add_overlay()` can be configured by
-users with the "Overlays" tab from the configuration window.
+Overlays added with `ImagePanel.add_overlay()` and
+`ImagePanel.add_overlay_line()` can be configured by users with the
+"Overlays" tab from the configuration window.
 
 .. image:: images/ImageConfig_overlays.png
    :width: 75 %
 
 From this window, the user can change the colors and text, font size,
-and placement of labels for overlays.
+and placement of labels for overlays.  Overlayed lines are listed in a
+separate table below the overlayed areas, where the label, color, line
+width, and end points of each line can be changed, and where a line can be
+deleted.
 
 
 :class:`ImagePanel` methods
@@ -105,9 +109,60 @@ and placement of labels for overlays.
   redraw the image, as when the configuration attributes have been
   changed.
 
-.. method:: add_overlay()
+.. method:: add_overlay(form='blob', x0=None, y0=None, x1=None, y1=None, mask=None, label=None, color=None, xpos=None, ypos=None, fontsize=None)
 
-  add overlay to image.
+  add a labeled overlay to the image.  Coordinates are in pixels of the
+  image array.
+
+  :param form:  one of  ``'point'``, ``'rectangle'``, ``'circle'``, ``'ellipse'``, ``'blob'``, or ``'line'``.
+  :param x0:    first x value (center x for ``'circle'`` and ``'ellipse'``).
+  :param y0:    first y value (center y for ``'circle'`` and ``'ellipse'``).
+  :param x1:    second x value (diameter for ``'circle'``, horizontal axis length for ``'ellipse'``).
+  :param y1:    second y value (vertical axis length for ``'ellipse'``).
+  :param mask:  2-D array, the same shape as the image, that is non-zero in the area to outline.  Required for ``form='blob'``.
+  :param label: text label for the overlay.
+  :param color: color for the overlay outline and label.  If ``None``, a color is chosen to contrast with the image.
+  :param xpos:  x position of the label.
+  :param ypos:  y position of the label.
+  :param fontsize: font size for the label.
+
+  For ``form='line'``, this calls :meth:`add_overlay_line`.  All other forms
+  outline an area, as with :meth:`add_overlay_area`, and are kept in the
+  list ``conf.overlays``.
+
+.. method:: add_overlay_area(mask, label=None, color=None, icol=0, use_label_index=False, xpos=None, ypos=None, xoff=0, yoff=0, fontsize=None)
+
+  add an overlay that outlines an arbitrarily shaped area, given by the
+  boolean or integer array *mask*, which must have the same shape as the
+  image.  The label is placed at the center of the area unless *xpos* and
+  *ypos* are given, and can be shifted with *xoff* and *yoff*.
+
+.. method:: add_overlay_line(x0, y0, x1, y1, label=None, color=None, linewidth=1, linestyle='solid', xpos=None, ypos=None, fontsize=None)
+
+  add a line overlay from (*x0*, *y0*) to (*x1*, *y1*), in pixel
+  coordinates.  Returns the index of the new line.
+
+  :param label:     text label.  No label is drawn if ``None``.
+  :param color:     color for the line and label (default ``'#E5E5E5'``).
+  :param linewidth: line width.
+  :param linestyle: any matplotlib line style.
+  :param xpos:      x position of the label (default: middle of the line).
+  :param ypos:      y position of the label (default: middle of the line).
+  :param fontsize:  font size for the label.
+
+  Added lines are kept in the list ``conf.overlines``, as dictionaries with
+  keys ``'line'``, ``'text'``, ``'x0'``, ``'y0'``, ``'x1'``, ``'y1'``,
+  ``'label'``, ``'color'``, ``'linewidth'``, and ``'linestyle'``.  A line can
+  be modified with ``conf.update_overline(index, ...)`` and removed with
+  ``conf.delete_overline(index)``.
+
+.. method:: clear_overlays()
+
+  remove all overlays from the image, both areas and lines.
+
+.. method:: clear_overlay_lines()
+
+  remove only the overlay lines from the image.
 
 
 :class:`ImagePanel` callback attributes
