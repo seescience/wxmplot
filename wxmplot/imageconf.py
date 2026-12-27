@@ -274,6 +274,54 @@ class ImageConfig:
         return color
 
 
+    def update_overline(self, index, label=None, color=None, x0=None, y0=None,
+                        x1=None, y1=None, xpos=None, ypos=None,
+                        linewidth=None, fontsize=None):
+        """update label, color, endpoints, and width of overlay line by `index`"""
+        ldat = self.overlines[index]
+        for key, val in (('x0', x0), ('y0', y0), ('x1', x1), ('y1', y1),
+                         ('color', color), ('linewidth', linewidth)):
+            if val is not None:
+                ldat[key] = val
+        line = ldat['line']
+        line.set_data([ldat['x0'], ldat['x1']], [ldat['y0'], ldat['y1']])
+        line.set_color(ldat['color'])
+        line.set_linewidth(ldat['linewidth'])
+
+        if label is not None:
+            ldat['label'] = label
+        text = ldat['text']
+        if text is None and ldat['label']:
+            text = ldat['text'] = line.axes.text(
+                (ldat['x0']+ldat['x1'])/2.0, (ldat['y0']+ldat['y1'])/2.0,
+                ldat['label'], color=ldat['color'], size=self.text_fontsize)
+        if text is not None:
+            _xp, _yp = text.get_position()
+            if xpos is None:
+               xpos = _xp
+            if ypos is None:
+                ypos = _yp
+            text.set_position((xpos, ypos))
+            if fontsize is None:
+                fontsize = self.text_fontsize
+            text.set_fontsize(fontsize)
+            text.set_text(ldat['label'] or '')
+            text.set_color(ldat['color'])
+            if fontsize is not None:
+                text.set_fontsize(fontsize)
+        self.canvas.draw()
+
+    def delete_overline(self, index):
+        """remove overlay line by `index`"""
+        ldat = self.overlines.pop(index)
+        for key in ('line', 'text'):
+            if ldat.get(key) is not None:
+                try:
+                    ldat[key].remove()
+                except (ValueError, NotImplementedError):
+                    pass
+        self.canvas.draw()
+
     def get_overlay_color(self, mask, cmap, color=None):
         """get color for overlayed area to provide decent contrast
         with data.
@@ -654,7 +702,7 @@ class ImageConfigFrame(wx.Frame):
         return self.finish_subpanel(panel, sizer)
 
 
-    def make_overlay_panel(self, parent, font=None):
+    def make_overlay_shapes_panel(self, parent, font=None):
         panel, sizer = self.begin_subpanel(parent, font=font)
 
         edit_label = SimpleText(panel, "Edit Selected Area:")
@@ -698,7 +746,7 @@ class ImageConfigFrame(wx.Frame):
         self.ov_selected = {}
 
         self.ov_view = hview = dv.DataViewListCtrl(panel, style=DVSTYLE)
-        hview.SetMinSize((550, 350))
+        hview.SetMinSize((550, 200))
         hview.AppendTextColumn('#', width=30)
         hview.AppendTextColumn('Label ', width=125)
         hview.AppendTextColumn('X Position', width=65)
@@ -741,6 +789,170 @@ class ImageConfigFrame(wx.Frame):
         sizer.Add(copy_col,        (irow, 4), (1, 2), labstyle, 2)
 
         return self.finish_subpanel(panel, sizer)
+
+
+    def make_overlay_lines_panel(self, parent, font=None):
+        # overlay lines
+        panel, sizer = self.begin_subpanel(parent, font=font)
+
+        if self.conf.data is not None:
+            ymax, xmax = self.conf.data.shape[0], self.conf.data.shape[1]
+        else:
+            xmax = ymax = 50000
+
+        xpos_label = SimpleText(panel, "XPos:")
+        ypos_label = SimpleText(panel, "YPos:")
+        fsize_label = SimpleText(panel, "Font Size:")
+        self.ol_xpos = FloatSpin(panel, value=1,
+                                 min_val=0, max_val=xmax+1,
+                                 increment=1, digits=0, size=(80, -1),
+                                 action=self.onOverlineValue)
+        self.ol_ypos = FloatSpin(panel, value=1,
+                                 min_val=0, max_val=ymax+1,
+                                 increment=1, digits=0, size=(80, -1),
+                                 action=self.onOverlineValue)
+
+        self.ol_fsize = FloatSpin(panel, value=self.conf.text_fontsize,
+                                  min_val=0, max_val=60, increment=1,
+                                  digits=0, action=self.onOverlineValue)
+
+        col_auto = Button(panel, 'Auto-Select Color', size=(175, -1),
+                            action=self.onOverlineAutoColor)
+
+        self.ol_view = lview = dv.DataViewListCtrl(panel, style=DVSTYLE)
+        lview.SetMinSize((550, 120))
+        lview.AppendTextColumn('#', width=30)
+        lview.AppendTextColumn('Label ', width=125)
+        for name in ('X0', 'Y0', 'X1', 'Y1'):
+            lview.AppendTextColumn(name, width=55)
+        lview.AppendTextColumn('Color ', width=80)
+        lview.AppendTextColumn('Width ', width=50)
+
+
+        for col in range(8):
+            this = lview.Columns[col]
+            this.Alignment = this.Renderer.Alignment = wx.ALIGN_LEFT
+        lview.Bind(dv.EVT_DATAVIEW_SELECTION_CHANGED, self.onOverlineSelect)
+
+        self.ol_label = TextCtrl(panel, '', size=(200, -1),
+                                 action=self.onOverlineValue)
+        self.ol_pts = []
+        for i in range(4):
+            maxv = xmax if i in (0, 2) else ymax
+            self.ol_pts.append(FloatSpin(panel, value=0, min_val=0,
+                                         max_val=maxv+1, increment=1, digits=1,
+                                         size=(80, -1),
+                                         action=self.onOverlineValue))
+        self.ol_width = FloatSpin(panel, value=1, min_val=0.5, max_val=20,
+                                  increment=0.5, digits=1, size=(80, -1),
+                                  action=self.onOverlineValue)
+        self.ol_color = csel.ColourSelect(panel, -1, "", '#EEEEEE',
+                                          size=(80, -1))
+        self.ol_color.Bind(csel.EVT_COLOURSELECT, self.onOverlineColor)
+#         ol_del = Button(panel, 'Delete Selected Line', size=(175, -1),
+#                         action=self.onOverlineDelete)
+        self.fill_overline_view()
+
+        irow = 0
+        sizer.Add(SimpleText(panel, 'Overlayed Lines'),
+                  (irow, 0), (1, 2), labstyle, 2)
+        irow += 1
+        sizer.Add(lview, (irow, 0), (3, 7), labstyle, 2)
+        irow += 3
+        sizer.Add(SimpleText(panel, 'Edit Selected Line:'),
+                  (irow, 0), (1, 2), labstyle, 2)
+        irow += 1
+        sizer.Add(SimpleText(panel, "Label:"), (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_label,  (irow, 1), (1, 3), labstyle, 2)
+        sizer.Add(fsize_label,    (irow, 4), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_fsize,   (irow, 5), (1, 1), labstyle, 2)
+
+
+        irow += 1
+        sizer.Add(xpos_label,     (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_xpos,   (irow, 1), (1, 1), labstyle, 2)
+        sizer.Add(ypos_label,     (irow, 2), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_ypos,   (irow, 3), (1, 1), labstyle, 2)
+
+
+        irow += 1
+        sizer.Add(SimpleText(panel, "Color:"), (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_color,  (irow, 1), (1, 1), labstyle, 2)
+        sizer.Add(col_auto,       (irow, 2), (1, 2), labstyle, 2)
+
+        irow += 1
+        sizer.Add(SimpleText(panel, "Line Coordinates:"), (irow, 0), (1, 2), labstyle, 2)
+        sizer.Add(SimpleText(panel, "Line Width:"), (irow, 3), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_width,  (irow, 4), (1, 1), labstyle, 2)
+
+        irow += 1
+        sizer.Add(SimpleText(panel, "X0:"), (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_pts[0],           (irow, 1), (1, 1), labstyle, 2)
+        sizer.Add(SimpleText(panel, "Y0:"), (irow, 2), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_pts[1],           (irow, 3), (1, 1), labstyle, 2)
+        irow += 1
+        sizer.Add(SimpleText(panel, "X1:"), (irow, 0), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_pts[2], (irow, 1), (1, 1), labstyle, 2)
+        sizer.Add(SimpleText(panel, "Y1:"), (irow, 2), (1, 1), labstyle, 2)
+        sizer.Add(self.ol_pts[3], (irow, 3), (1, 1), labstyle, 2)
+
+        # sizer.Add(ol_del,         (irow, 2), (1, 3), labstyle, 2)
+
+        return self.finish_subpanel(panel, sizer)
+
+    def fill_overline_view(self, event=None):
+        """(re)populate overlay line view from config"""
+        self.ol_view.DeleteAllItems()
+        for i, ld in enumerate(self.conf.overlines):
+            self.ol_view.AppendItem((str(i+1), ld['label'] or '',
+                                     f"{ld['x0']:.1f}", f"{ld['y0']:.1f}",
+                                     f"{ld['x1']:.1f}", f"{ld['y1']:.1f}",
+                                     str(ld['color']), f"{ld['linewidth']:.1f}"))
+
+    def onOverlineSelect(self, event=None):
+        row = self.ol_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.overlines):
+            return
+        ld = self.conf.overlines[row]
+        ltext = ld['text']
+        xpos, ypos = [int(i) for i in ltext.get_position()]
+        self.ol_xpos.SetValue(xpos or 1)
+        self.ol_ypos.SetValue(ypos or 1)
+        self.ol_fsize.SetValue(ltext.get_fontsize())
+
+        self.ol_label.SetValue(ld['label'] or '')
+        for spin, key in zip(self.ol_pts, ('x0', 'y0', 'x1', 'y1')):
+            spin.SetValue(ld[key])
+        self.ol_width.SetValue(ld['linewidth'])
+        self.ol_color.SetColour(ld['color'])
+
+    def onOverlineValue(self, event=None):
+        row = self.ol_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.overlines):
+            return
+        x0, y0, x1, y1 = [p.GetValue() for p in self.ol_pts]
+        xpos, ypos, fsize = [p.GetValue() for p in (self.ol_xpos, self.ol_ypos, self.ol_fsize)]
+        self.conf.update_overline(row, label=self.ol_label.GetValue(),
+                                  x0=x0, y0=y0, x1=x1, y1=y1,
+                                  xpos=xpos, ypos=ypos, fontsize=fsize,
+                                  linewidth=self.ol_width.GetValue())
+        self.fill_overline_view()
+        self.ol_view.SelectRow(row)
+
+    def onOverlineColor(self, event=None):
+        row = self.ol_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.overlines):
+            return
+        color = hexcolor(self.ol_color.GetValue()[:3])
+        self.conf.update_overline(row, color=color)
+        self.ol_view.SetTextValue(color, row, 6)
+
+    def onOverlineDelete(self, event=None):
+        row = self.ol_view.GetSelectedRow()
+        if row == wx.NOT_FOUND or row >= len(self.conf.overlines):
+            return
+        self.conf.delete_overline(row)
+        self.fill_overline_view()
 
     def fill_overlay_view(self, event=None):
         """(re)populate overlay area view from config"""
@@ -833,6 +1045,23 @@ class ImageConfigFrame(wx.Frame):
         self.ov_view.SelectRow(row)
         self.ov_color.SetColour(color)
 
+    def onOverlineAutoColor(self, event=None):
+        row = self.ol_view.GetSelectedRow()
+        ld = self.conf.overlines[row]
+        ny, nx = self.conf.data.shape
+
+        x0 = max(0,  ld['x0'] - 1)
+        x1 = min(nx, ld['x1'] + 1)
+        y0 = max(0,  ld['y0'] - 1)
+        y1 = min(ny, ld['y1'] + 1)
+        mask = np.zeros((ny, nx), dtype=np.int8)
+        mask[y0:y1, x0:x1] = 1
+        color = self.conf.get_overlay_color(mask, self.conf.cmap[0], color=None)
+
+        self.conf.update_overline(row, color=color)
+        self.ol_view.SetTextValue(color, row, 6)
+        self.ol_view.SelectRow(row)
+        self.ol_color.SetColour(color)
 
     def make_slice_panel(self, parent, font=None):
         panel, sizer = self.begin_subpanel(parent, font=font)
@@ -1053,8 +1282,10 @@ class ImageConfigFrame(wx.Frame):
 
         self.nb.AddPage(self.make_contour_panel(parent=self.nb, font=font),
                         'Contours', True)
-        self.nb.AddPage(self.make_overlay_panel(parent=self.nb, font=font),
-                        'Overlays', True)
+        self.nb.AddPage(self.make_overlay_shapes_panel(parent=self.nb, font=font),
+                        'Overlay Shapes', True)
+        self.nb.AddPage(self.make_overlay_lines_panel(parent=self.nb, font=font),
+                        'Overlay Lines', True)
         self.nb.SetSelection(0)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.nb, 1, wx.GROW|wx.ALIGN_LEFT|wx.LEFT|wx.TOP|wx.BOTTOM|wx.EXPAND, 3)
