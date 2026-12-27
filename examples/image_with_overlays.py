@@ -28,3 +28,18 @@ panel.add_overlay(form='rectangle', x0=90, x1=170, y0=280, y1=400,
 
 panel.add_overlay(form='ellipse', x0=245, y0=250, x1=60, y1=80,
                   xpos=280,    label='ellipse', color='#DDAABB')
+
+# overlay lines are drawn in pixel coordinates, from (x0, y0) to (x1, y1).
+# add_overlay_line() returns the index of the line in panel.conf.overlines
+panel.add_overlay_line(60, 450, 400, 450, label='horizontal line',
+                       color='#FFFF55', linewidth=2)
+
+# the same thing can be done with add_overlay(form='line', ...)
+panel.add_overlay(form='line', x0=100, y0=100, x1=400, y1=200,
+                  label='diagonal', color='#66CCFF', xpos=420, ypos=210)
+
+# lines are kept in panel.conf.overlines, and can be edited or removed from
+# the 'Overlays' tab of the image configuration window, or in code with
+#   panel.conf.update_overline(0, color='#FF0000')
+#   panel.conf.delete_overline(1)
+#   panel.clear_overlay_lines()
