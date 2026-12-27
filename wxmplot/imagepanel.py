@@ -94,6 +94,7 @@ class ImagePanel(BasePanel):
         conf.log_scale = False
         conf.show_axis = show_axis
         conf.overlays = []
+        conf.overlines = []
         if 1 in data.shape:
             data = data.squeeze()
         self.data_range = [0, data.shape[1], 0, data.shape[0]]
@@ -264,7 +265,8 @@ class ImagePanel(BasePanel):
         """
 
         if form ==  'line':
-            print('line overlays not yet supported... coming soon')
+            self.add_overlay_line(x0, y0, x1, y1, label=label, color=color,
+                                  xpos=xpos, ypos=ypos, fontsize=fontsize)
             return
 
         if form == 'blob':
@@ -292,6 +294,63 @@ class ImagePanel(BasePanel):
         self.add_overlay_area(mask, label=label, color=color,
                               xpos=xpos, ypos=ypos, fontsize=fontsize)
 
+
+    def add_overlay_line(self, x0, y0, x1, y1, label=None, color=None,
+                         linewidth=1, linestyle='solid', xpos=None, ypos=None,
+                         fontsize=None):
+        """add a line overlay from (x0, y0) to (x1, y1), in data (pixel)
+        coordinates, and keep it in the list `conf.overlines`.
+
+        Arguments
+        ---------
+        x0, y0: float, starting point
+        x1, y1: float, ending point
+        label, str or None: text label (none drawn if None)
+        color, color or None: line and text color (default '#E5E5E5')
+        linewidth, float: line width
+        linestyle, str: matplotlib line style
+        xpos, ypos: position of label (default: line midpoint)
+        fontsize, int or None: fontsize for label
+
+        Each entry of `conf.overlines` is a dict with keys 'line', 'text',
+        'x0', 'y0', 'x1', 'y1', 'label', 'color', 'linewidth', 'linestyle'.
+        Returns the index of the new line in `conf.overlines`.
+        """
+        if color is None:
+            color = '#E5E5E5'
+        line = self.axes.plot([x0, x1], [y0, y1], color=color,
+                              linewidth=linewidth, linestyle=linestyle)[0]
+        htext = None
+        if label is not None:
+            if xpos is None:
+                xpos = (x0 + x1)/2.0
+            if ypos is None:
+                ypos = (y0 + y1)/2.0
+            if fontsize is None:
+                fontsize = self.conf.text_fontsize
+            htext = self.axes.text(xpos, ypos, label, color=color,
+                                   size=fontsize)
+        self.conf.overlines.append({'line': line, 'text': htext,
+                                    'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1,
+                                    'label': label, 'color': color,
+                                    'linewidth': linewidth,
+                                    'linestyle': linestyle})
+        self.canvas.draw()
+        return len(self.conf.overlines) - 1
+
+    def clear_overlay_lines(self, draw=True):
+        """clear all line overlays"""
+        for ldat in self.conf.overlines:
+            for key in ('line', 'text'):
+                obj = ldat.get(key, None)
+                if obj is not None:
+                    try:
+                        obj.remove()
+                    except (ValueError, NotImplementedError):
+                        pass
+        self.conf.overlines = []
+        if draw:
+            self.canvas.draw()
 
     def add_overlay_area(self, mask, label=None, color=None, icol=0,
                            use_label_index=False,
@@ -362,6 +421,7 @@ class ImagePanel(BasePanel):
             mtext.remove()
 
         self.conf.overlays = []
+        self.clear_overlay_lines(draw=False)
         self.canvas.draw()
 
     def set_viewlimits(self, axes=None):
