@@ -19,13 +19,13 @@ jobs:
       run:
         shell: bash -l {0}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - name: Install dependencies
       run: |
         sudo apt-get update
         sudo apt-get install -y xvfb
     - name: Set up Python from Miniconda/conda
-      uses: conda-incubator/setup-miniconda@v2.2.0
+      uses: conda-incubator/setup-miniconda@v4
       with:
         miniconda-version: latest
         channels: conda-forge,defaults
@@ -35,9 +35,8 @@ jobs:
     - name: Install conda dependencies
       run: |
         conda activate anaconda-client-env
-        conda install -y -c conda-forge python=${{ matrix.python-version }}
+        conda install -y -c conda-forge python=${{ matrix.python-version }} "wxpython>=4.2.3"
         conda install -y -c conda-forge pytest pytest-cov coverage setuptools pip
-        conda install -y -c conda-forge "wxpython>=4.2.4"
         conda info -a
         conda list
     - name: Install wxmplot with pip
