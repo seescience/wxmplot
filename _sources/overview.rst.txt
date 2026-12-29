@@ -156,7 +156,11 @@ From the Options menu, the user can:
 The Help menu will display a quick cheat-sheet to remind you of these
 Ctrl-Key options.
 
-The *Plot Configuration Window* is an important tool for configuring and
+
+.. image:: images/PlotConfig_LineProps.png
+   :width: 95 %
+
+The *Plot Configuration Window* shown above is an important tool for configuring and
 customizing line plots.  This is a tabbed window frame with 4 panels to
 allow the user to configure essentially every aspect of the plot:
 
@@ -168,84 +172,7 @@ allow the user to configure essentially every aspect of the plot:
 with these configuration settings available, any user should be able to
 create beautiful presentation-quality image from their data.
 
-
-Color and Line Properties
--------------------------
-
-The **Colors and Line Properties** tab of the *Plot Configuration Window*
-allows the user to configure the basic colors for the plot.  This includes
-setting the plotting theme.  Selecting any of the available themes (there
-are more than 25 themes available, about half of them derived from Seaborn)
-will reset all the default colors for the plot components and for each line
-trace, and many of the resource settings of `matplotlib`.  The themes and
-their color selections are carefully chosen to make pleasing and
-informative color choices, some with special attention to color-blindness.
-
-Aside from the theme choices, the user can change the colors for Text,
-Grid, Background, and Outer Frame, and also select whether the Grid is
-shown, whether the Legend is Shown, and whether the Top and Right Axes
-Spines are shown. In addition, the user can set the any of the following
-attributes for each trace: the label, color, the transparency of the color,
-line style, line width, symbol to use for a marker, marker size, z-order,
-and join style for each trace drawn, and whether the plot will fill the
-plot area to zero.  Starting from the good default values set by the
-pre-defined themes, this gives the end-user control over nearly every
-aspect of the plot displaying their data.
-
-.. image:: images/PlotConfig_LineProps.png
-   :width: 95 %
-
-
-Ranges and Margins Properties
------------------------------
-
-The **Ranges and Margins** tab allows the user to change the display data
-ranges and the outer margins of the plot.  Here, the user can also select a
-Linear or Log scale for the X and Y axes.
-
-The user can set the Plot Boundaries -- exact X and Y ranges for the plot,
-or use the values of the data range.  By default, the range shown is the
-data range padded by a few percent so that all the data is fully displayed.
-The user can change the "padding percentage", or explicitly set each of the
-view limits.
-
-Finally, the user can fine-tune the margins around the plot. By default
-these are chosen to give a small but noticeable empty space around the edge
-of the plot. If the user wants the Plot Legend to be off to the side or on
-top of the plot, they may need to adjust these margins.
-
-.. image:: images/PlotConfig_Ranges.png
-   :width: 95 %
-
-
-Text Properties
----------------
-
-The **Text and Labels** tab allows the user to set the title and labels for
-the X and Y axes, and to adjust the font size for these text components.
-Here, the details of the Legend can also be customized: whether it is
-shown, its location, and whether the legend entries can be clicked on to
-toggle the display of the corresponding line.  To be clear, the text for
-the labels here is sent directly to matplotlib, and so can use its ability
-to render LaTeX (or, most of it) for displaying mathematical notation and
-symbols.
-
-
-.. image:: images/PlotConfig_Text.png
-   :width: 95 %
-
-
-
-ScatterPlot Properties
-----------------------
-
-The **Scatterplot** tab allows the user to set the colors and marker sizes
-for scatter plots.
-
-
-.. image:: images/PlotConfig_Scatter.png
-   :width: 95 %
-
+More details of the Plot Configuration window are given in :ref:`plotconfig`.
 
 
 
@@ -360,30 +287,26 @@ From the Orientation menu, the user can rotate and flip the image:
 From the Smoothing menu, the user can select one of more than a dozen
 methods to smooth the data across pixels.
 
-Finally, the Help menu will give a quick list of keyboard shortcuts.
+The Help menu will give a quick list of keyboard shortcuts.
 
-Image Configuration Window
------------------------------
 
-Most of options for working with images and contour maps can be found from
-the main window or menu selections, but some options need more specialized
-configurations that can be accessed from the Image Configuration Window
-([Ctrl-K]).  Here, the user can select the number of levels for contour
-plots, and whether the contour line will show intensity values.  For the
-X/Y slices, the user can select which slice is shown and also whether the
-slice shown sums over more than one pixel across the dimension chosen which
-can be useful for smoothing out noisy images:
+
 
 .. image:: images/ImageConfig.png
-   :width: 60 %
-
-There are several options for configuring a scalebar to show on the image.
-The user can set the pixel size in the units of their choice, and then set
-the size of the scalebar in those units.  The position and color of the
-scalebar and the text label to go below the scalebar can be set.  The
-example shown above asserts that the pixel size is 0.1 mm, and will create
-a 1 mm scalebar in the lower left of the image, as shown below:
+   :width: 75 %
 
 
-.. image:: images/imshow_scalebar.png
-   :width: 95 %
+
+The *Image Configuration Window* shown above is an important tool for configuring and
+customizing line plots.  This is a tabbed window frame with 4 panels to
+allow the user to configure some details of the Image Display to
+
+    * Configure and Place a ScaleBar on the Image
+    * Control the color of a Grid Overlay
+    * Set how many pixels wide X/Y Slices use
+    * Select additional color maps for the list of color maps
+    * Configure Contour levels
+    * Configure the color and text for added overlays.
+
+Frther details of the Image Configuration
+window are given in :ref:`imageconfig`.

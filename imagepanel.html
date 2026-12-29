@@ -215,8 +215,47 @@ orientation, and so on) are controlled through configuration
 attributes.</p>
 </dd></dl>
 
+<section id="image-configuration-window">
+<span id="imageconfig"></span><h2>Image Configuration Window<a class="headerlink" href="#image-configuration-window" title="Link to this heading">#</a></h2>
+<a class="reference internal image-reference" href="_images/ImageConfig.png"><img alt="_images/ImageConfig.png" src="_images/ImageConfig.png" style="width: 75%;" />
+</a>
+<a class="reference internal image-reference" href="_images/ImageConfig_CMaps.png"><img alt="_images/ImageConfig_CMaps.png" src="_images/ImageConfig_CMaps.png" style="width: 75%;" />
+</a>
+<p>Most of options for working with images and contour maps can be found from
+the main window or menu selections, but some options need more specialized
+configurations that can be accessed from the Image Configuration Window
+([Ctrl-K]).  Here, the user can select the number of levels for contour
+plots, and whether the contour line will show intensity values.  For the
+X/Y slices, the user can select which slice is shown and also whether the
+slice shown sums over more than one pixel across the dimension chosen which
+can be useful for smoothing out noisy images.</p>
+<p>There are several options for configuring a scalebar to show on the image.
+The user can set the pixel size in the units of their choice, and then set
+the size of the scalebar in those units.  The position and color of the
+scalebar and the text label to go below the scalebar can be set.  The
+example shown above asserts that the pixel size is 0.1 mm, and will create
+a 1 mm scalebar in the lower left of the image, as shown below:</p>
+<a class="reference internal image-reference" href="_images/imshow_scalebar.png"><img alt="_images/imshow_scalebar.png" src="_images/imshow_scalebar.png" style="width: 95%;" />
+</a>
+</section>
+<section id="configuring-overlays">
+<span id="imageconfig-overlays"></span><h2>Configuring Overlays<a class="headerlink" href="#configuring-overlays" title="Link to this heading">#</a></h2>
+<p>Overlay shapes can be added with <cite>ImagePanel.add_overlay()</cite> and
+Overlay lines can be added with  <cite>ImagePanel.add_overlay_line()</cite> can
+be configured by users with the “Overlays” tab from the configuration
+window.</p>
+<a class="reference internal image-reference" href="_images/ImageConfig_overlays.png"><img alt="_images/ImageConfig_overlays.png" src="_images/ImageConfig_overlays.png" style="width: 75%;" />
+</a>
+<a class="reference internal image-reference" href="_images/ImageConfig_overlines.png"><img alt="_images/ImageConfig_overlines.png" src="_images/ImageConfig_overlines.png" style="width: 75%;" />
+</a>
+<p>The Image Configuration panels to configure overlay shapes and overlay
+lines are shown above From these window, the user can change the
+colors and text, font size, and placement of labels for overlays.
+Overlayed lines are listed in a separate table below the overlayed
+areas, where the label, color, line width, and end points of each line
+can be changed, and where a line can be deleted.</p>
 <section id="imagepanel-methods">
-<h2><a class="reference internal" href="#imagepanel.ImagePanel" title="imagepanel.ImagePanel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code></a> methods<a class="headerlink" href="#imagepanel-methods" title="Link to this heading">#</a></h2>
+<h3><a class="reference internal" href="#imagepanel.ImagePanel" title="imagepanel.ImagePanel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code></a> methods<a class="headerlink" href="#imagepanel-methods" title="Link to this heading">#</a></h3>
 <dl class="py method">
 <dt class="sig sig-object py" id="imagepanel.display">
 <span class="sig-prename descclassname"><span class="pre">imagepanel.</span></span><span class="sig-name descname"><span class="pre">display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kws</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#imagepanel.display" title="Link to this definition">#</a></dt>
@@ -241,12 +280,133 @@ re-displaying the data.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="imagepanel.redraw">
 <span class="sig-prename descclassname"><span class="pre">imagepanel.</span></span><span class="sig-name descname"><span class="pre">redraw</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#imagepanel.redraw" title="Link to this definition">#</a></dt>
-<dd><p>redraw the image, as when the configuration attributes have been changed.</p>
+<dd><p>redraw the image, as when the configuration attributes have been
+changed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="imagepanel.add_overlay">
+<span class="sig-prename descclassname"><span class="pre">imagepanel.</span></span><span class="sig-name descname"><span class="pre">add_overlay</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">form</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'blob'</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">x0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">y0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">x1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">y1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">xpos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">ypos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">fontsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="headerlink" href="#imagepanel.add_overlay" title="Link to this definition">#</a></dt>
+<dd><p>add a labeled overlay to the image.  Coordinates are in pixels of the
+image array.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>form</strong> – one of  <code class="docutils literal notranslate"><span class="pre">'point'</span></code>, <code class="docutils literal notranslate"><span class="pre">'rectangle'</span></code>, <code class="docutils literal notranslate"><span class="pre">'circle'</span></code>, <code class="docutils literal notranslate"><span class="pre">'ellipse'</span></code>, <code class="docutils literal notranslate"><span class="pre">'blob'</span></code>, or <code class="docutils literal notranslate"><span class="pre">'line'</span></code>.</p></li>
+<li><p><strong>x0</strong> – first x value (center x for <code class="docutils literal notranslate"><span class="pre">'circle'</span></code> and <code class="docutils literal notranslate"><span class="pre">'ellipse'</span></code>).</p></li>
+<li><p><strong>y0</strong> – first y value (center y for <code class="docutils literal notranslate"><span class="pre">'circle'</span></code> and <code class="docutils literal notranslate"><span class="pre">'ellipse'</span></code>).</p></li>
+<li><p><strong>x1</strong> – second x value (diameter for <code class="docutils literal notranslate"><span class="pre">'circle'</span></code>, horizontal axis length for <code class="docutils literal notranslate"><span class="pre">'ellipse'</span></code>).</p></li>
+<li><p><strong>y1</strong> – second y value (vertical axis length for <code class="docutils literal notranslate"><span class="pre">'ellipse'</span></code>).</p></li>
+<li><p><strong>mask</strong> – 2-D array, the same shape as the image, that is non-zero in the area to outline.  Required for <code class="docutils literal notranslate"><span class="pre">form='blob'</span></code>.</p></li>
+<li><p><strong>label</strong> – text label for the overlay.</p></li>
+<li><p><strong>color</strong> – color for the overlay outline and label.  If <code class="docutils literal notranslate"><span class="pre">None</span></code>, a color is chosen to contrast with the image.</p></li>
+<li><p><strong>xpos</strong> – x position of the label.</p></li>
+<li><p><strong>ypos</strong> – y position of the label.</p></li>
+<li><p><strong>fontsize</strong> – font size for the label.</p></li>
+</ul>
+</dd>
+</dl>
+<p>For <code class="docutils literal notranslate"><span class="pre">form='line'</span></code>, this calls <a class="reference internal" href="#imagepanel.add_overlay_line" title="imagepanel.add_overlay_line"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_overlay_line()</span></code></a>.  All other forms
+outline an area, as with <a class="reference internal" href="#imagepanel.add_overlay_area" title="imagepanel.add_overlay_area"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add_overlay_area()</span></code></a>, and are kept in the
+list <code class="docutils literal notranslate"><span class="pre">conf.overlays</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="imagepanel.add_overlay_area">
+<span class="sig-prename descclassname"><span class="pre">imagepanel.</span></span><span class="sig-name descname"><span class="pre">add_overlay_area</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">mask</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">icol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">use_label_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">xpos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">ypos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">xoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">yoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">fontsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="headerlink" href="#imagepanel.add_overlay_area" title="Link to this definition">#</a></dt>
+<dd><p>add an overlay that outlines an arbitrarily shaped area, given by the
+boolean or integer array <em>mask</em>, which must have the same shape as the
+image.  The label is placed at the center of the area unless <em>xpos</em> and
+<em>ypos</em> are given, and can be shifted with <em>xoff</em> and <em>yoff</em>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="imagepanel.add_overlay_line">
+<span class="sig-prename descclassname"><span class="pre">imagepanel.</span></span><span class="sig-name descname"><span class="pre">add_overlay_line</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">x0</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">y0</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">x1</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">y1</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">linewidth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">linestyle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'solid'</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">xpos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">ypos</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">fontsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="headerlink" href="#imagepanel.add_overlay_line" title="Link to this definition">#</a></dt>
+<dd><p>add a line overlay from (<em>x0</em>, <em>y0</em>) to (<em>x1</em>, <em>y1</em>), in pixel
+coordinates.  Returns the index of the new line.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>label</strong> – text label.  No label is drawn if <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>color</strong> – color for the line and label (default <code class="docutils literal notranslate"><span class="pre">'#E5E5E5'</span></code>).</p></li>
+<li><p><strong>linewidth</strong> – line width.</p></li>
+<li><p><strong>linestyle</strong> – any matplotlib line style.</p></li>
+<li><p><strong>xpos</strong> – x position of the label (default: middle of the line).</p></li>
+<li><p><strong>ypos</strong> – y position of the label (default: middle of the line).</p></li>
+<li><p><strong>fontsize</strong> – font size for the label.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Added lines are kept in the list <code class="docutils literal notranslate"><span class="pre">conf.overlines</span></code>, as dictionaries with
+keys <code class="docutils literal notranslate"><span class="pre">'line'</span></code>, <code class="docutils literal notranslate"><span class="pre">'text'</span></code>, <code class="docutils literal notranslate"><span class="pre">'x0'</span></code>, <code class="docutils literal notranslate"><span class="pre">'y0'</span></code>, <code class="docutils literal notranslate"><span class="pre">'x1'</span></code>, <code class="docutils literal notranslate"><span class="pre">'y1'</span></code>,
+<code class="docutils literal notranslate"><span class="pre">'label'</span></code>, <code class="docutils literal notranslate"><span class="pre">'color'</span></code>, <code class="docutils literal notranslate"><span class="pre">'linewidth'</span></code>, and <code class="docutils literal notranslate"><span class="pre">'linestyle'</span></code>.  A line can
+be modified with <code class="docutils literal notranslate"><span class="pre">conf.update_overline(index,</span> <span class="pre">...)</span></code> and removed with
+<code class="docutils literal notranslate"><span class="pre">conf.delete_overline(index)</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="imagepanel.clear_overlays">
+<span class="sig-prename descclassname"><span class="pre">imagepanel.</span></span><span class="sig-name descname"><span class="pre">clear_overlays</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#imagepanel.clear_overlays" title="Link to this definition">#</a></dt>
+<dd><p>remove all overlays from the image, both areas and lines.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="imagepanel.clear_overlay_lines">
+<span class="sig-prename descclassname"><span class="pre">imagepanel.</span></span><span class="sig-name descname"><span class="pre">clear_overlay_lines</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#imagepanel.clear_overlay_lines" title="Link to this definition">#</a></dt>
+<dd><p>remove only the overlay lines from the image.</p>
 </dd></dl>
 
 </section>
 <section id="imagepanel-callback-attributes">
-<h2><a class="reference internal" href="#imagepanel.ImagePanel" title="imagepanel.ImagePanel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code></a> callback attributes<a class="headerlink" href="#imagepanel-callback-attributes" title="Link to this heading">#</a></h2>
+<h3><a class="reference internal" href="#imagepanel.ImagePanel" title="imagepanel.ImagePanel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code></a> callback attributes<a class="headerlink" href="#imagepanel-callback-attributes" title="Link to this heading">#</a></h3>
 <p>An <a class="reference internal" href="#imagepanel.ImagePanel" title="imagepanel.ImagePanel"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code></a> instance has several <strong>callback</strong> attributes that can be used to get information from the
 image panel.</p>
 <dl class="py data">
@@ -275,7 +435,7 @@ image panel.</p>
 
 </section>
 <section id="module-imageframe">
-<span id="imageframe-a-wx-frame-for-image-display"></span><h2><code class="xref py py-class docutils literal notranslate"><span class="pre">ImageFrame</span></code>:  A wx.Frame for Image Display<a class="headerlink" href="#module-imageframe" title="Link to this heading">#</a></h2>
+<span id="imageframe-a-wx-frame-for-image-display"></span><h3><code class="xref py py-class docutils literal notranslate"><span class="pre">ImageFrame</span></code>:  A wx.Frame for Image Display<a class="headerlink" href="#module-imageframe" title="Link to this heading">#</a></h3>
 <p>In addition to providing a top-level window frame holding an
 <code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code>, an <a class="reference internal" href="#imageframe.ImageFrame" title="imageframe.ImageFrame"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImageFrame</span></code></a> provides the end-user with many ways to
 manipulate the image:</p>
@@ -303,7 +463,7 @@ smoothing options as well as switching the display style between “image” and
 
 </section>
 <section id="image-configuration-with-imageconfig">
-<h2>Image configuration with <code class="xref py py-class docutils literal notranslate"><span class="pre">ImageConfig</span></code><a class="headerlink" href="#image-configuration-with-imageconfig" title="Link to this heading">#</a></h2>
+<h3>Image configuration with <code class="xref py py-class docutils literal notranslate"><span class="pre">ImageConfig</span></code><a class="headerlink" href="#image-configuration-with-imageconfig" title="Link to this heading">#</a></h3>
 <p>To change any of the attributes of the image on an <code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code>, you
 can set the corresponding attribute of the panel’s <code class="xref py py-attr docutils literal notranslate"><span class="pre">conf</span></code>.   That is,
 if you create an <code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code>, you can set the colormap with:</p>
@@ -445,6 +605,7 @@ same intensity intensity scale.</p></li>
 </ol>
 </section>
 </section>
+</section>
 
 </article><footer class="bz-article-footer">
   
@@ -462,11 +623,18 @@ same intensity intensity scale.</p></li>
     <nav class="bz-sidebar-toc" aria-label="Table of contents">
   <p>On this page</p><ul>
 <li><a class="reference internal" href="#imagepanel.ImagePanel"><code class="docutils literal notranslate"><span class="pre">ImagePanel</span></code></a></li>
+<li><a class="reference internal" href="#image-configuration-window">Image Configuration Window</a></li>
+<li><a class="reference internal" href="#configuring-overlays">Configuring Overlays</a><ul>
 <li><a class="reference internal" href="#imagepanel-methods"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code> methods</a><ul>
 <li><a class="reference internal" href="#imagepanel.display"><code class="docutils literal notranslate"><span class="pre">display()</span></code></a></li>
 <li><a class="reference internal" href="#imagepanel.clear"><code class="docutils literal notranslate"><span class="pre">clear()</span></code></a></li>
 <li><a class="reference internal" href="#imagepanel.update_image"><code class="docutils literal notranslate"><span class="pre">update_​image()</span></code></a></li>
 <li><a class="reference internal" href="#imagepanel.redraw"><code class="docutils literal notranslate"><span class="pre">redraw()</span></code></a></li>
+<li><a class="reference internal" href="#imagepanel.add_overlay"><code class="docutils literal notranslate"><span class="pre">add_​overlay()</span></code></a></li>
+<li><a class="reference internal" href="#imagepanel.add_overlay_area"><code class="docutils literal notranslate"><span class="pre">add_​overlay_​area()</span></code></a></li>
+<li><a class="reference internal" href="#imagepanel.add_overlay_line"><code class="docutils literal notranslate"><span class="pre">add_​overlay_​line()</span></code></a></li>
+<li><a class="reference internal" href="#imagepanel.clear_overlays"><code class="docutils literal notranslate"><span class="pre">clear_​overlays()</span></code></a></li>
+<li><a class="reference internal" href="#imagepanel.clear_overlay_lines"><code class="docutils literal notranslate"><span class="pre">clear_​overlay_​lines()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#imagepanel-callback-attributes"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImagePanel</span></code> callback attributes</a><ul>
@@ -481,6 +649,8 @@ same intensity intensity scale.</p></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#image-configuration-with-imageconfig">Image configuration with <code class="xref py py-class docutils literal notranslate"><span class="pre">ImageConfig</span></code></a></li>
+</ul>
+</li>
 </ul></nav>
   
     
@@ -523,5 +693,5 @@ same intensity intensity scale.</p></li>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="_static/documentation_options.js?v=d7185403"></script><script src="_static/doctools.js?v=fd6eb6e6"></script><script src="_static/sphinx_highlight.js?v=6ffebe34"></script><script src="_static/clipboard.min.js?v=a7894cd8"></script><script src="_static/copybutton.js?v=f281be69"></script><script src="_static/design-tabs.js?v=f930bc37"></script><script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="_static/documentation_options.js?v=5abc04fd"></script><script src="_static/doctools.js?v=fd6eb6e6"></script><script src="_static/sphinx_highlight.js?v=6ffebe34"></script><script src="_static/clipboard.min.js?v=a7894cd8"></script><script src="_static/copybutton.js?v=f281be69"></script><script src="_static/design-tabs.js?v=f930bc37"></script><script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script></body>
 </html>

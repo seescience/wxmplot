@@ -307,7 +307,9 @@ use as shortcuts to Menu selections.  From the File menu, the user can:</p>
 </div></blockquote>
 <p>The Help menu will display a quick cheat-sheet to remind you of these
 Ctrl-Key options.</p>
-<p>The <em>Plot Configuration Window</em> is an important tool for configuring and
+<a class="reference internal image-reference" href="_images/PlotConfig_LineProps.png"><img alt="_images/PlotConfig_LineProps.png" src="_images/PlotConfig_LineProps.png" style="width: 95%;" />
+</a>
+<p>The <em>Plot Configuration Window</em> shown above is an important tool for configuring and
 customizing line plots.  This is a tabbed window frame with 4 panels to
 allow the user to configure essentially every aspect of the plot:</p>
 <blockquote>
@@ -320,66 +322,7 @@ allow the user to configure essentially every aspect of the plot:</p>
 </div></blockquote>
 <p>with these configuration settings available, any user should be able to
 create beautiful presentation-quality image from their data.</p>
-<section id="color-and-line-properties">
-<h3>Color and Line Properties<a class="headerlink" href="#color-and-line-properties" title="Link to this heading">#</a></h3>
-<p>The <strong>Colors and Line Properties</strong> tab of the <em>Plot Configuration Window</em>
-allows the user to configure the basic colors for the plot.  This includes
-setting the plotting theme.  Selecting any of the available themes (there
-are more than 25 themes available, about half of them derived from Seaborn)
-will reset all the default colors for the plot components and for each line
-trace, and many of the resource settings of <cite>matplotlib</cite>.  The themes and
-their color selections are carefully chosen to make pleasing and
-informative color choices, some with special attention to color-blindness.</p>
-<p>Aside from the theme choices, the user can change the colors for Text,
-Grid, Background, and Outer Frame, and also select whether the Grid is
-shown, whether the Legend is Shown, and whether the Top and Right Axes
-Spines are shown. In addition, the user can set the any of the following
-attributes for each trace: the label, color, the transparency of the color,
-line style, line width, symbol to use for a marker, marker size, z-order,
-and join style for each trace drawn, and whether the plot will fill the
-plot area to zero.  Starting from the good default values set by the
-pre-defined themes, this gives the end-user control over nearly every
-aspect of the plot displaying their data.</p>
-<a class="reference internal image-reference" href="_images/PlotConfig_LineProps.png"><img alt="_images/PlotConfig_LineProps.png" src="_images/PlotConfig_LineProps.png" style="width: 95%;" />
-</a>
-</section>
-<section id="ranges-and-margins-properties">
-<h3>Ranges and Margins Properties<a class="headerlink" href="#ranges-and-margins-properties" title="Link to this heading">#</a></h3>
-<p>The <strong>Ranges and Margins</strong> tab allows the user to change the display data
-ranges and the outer margins of the plot.  Here, the user can also select a
-Linear or Log scale for the X and Y axes.</p>
-<p>The user can set the Plot Boundaries – exact X and Y ranges for the plot,
-or use the values of the data range.  By default, the range shown is the
-data range padded by a few percent so that all the data is fully displayed.
-The user can change the “padding percentage”, or explicitly set each of the
-view limits.</p>
-<p>Finally, the user can fine-tune the margins around the plot. By default
-these are chosen to give a small but noticeable empty space around the edge
-of the plot. If the user wants the Plot Legend to be off to the side or on
-top of the plot, they may need to adjust these margins.</p>
-<a class="reference internal image-reference" href="_images/PlotConfig_Ranges.png"><img alt="_images/PlotConfig_Ranges.png" src="_images/PlotConfig_Ranges.png" style="width: 95%;" />
-</a>
-</section>
-<section id="text-properties">
-<h3>Text Properties<a class="headerlink" href="#text-properties" title="Link to this heading">#</a></h3>
-<p>The <strong>Text and Labels</strong> tab allows the user to set the title and labels for
-the X and Y axes, and to adjust the font size for these text components.
-Here, the details of the Legend can also be customized: whether it is
-shown, its location, and whether the legend entries can be clicked on to
-toggle the display of the corresponding line.  To be clear, the text for
-the labels here is sent directly to matplotlib, and so can use its ability
-to render LaTeX (or, most of it) for displaying mathematical notation and
-symbols.</p>
-<a class="reference internal image-reference" href="_images/PlotConfig_Text.png"><img alt="_images/PlotConfig_Text.png" src="_images/PlotConfig_Text.png" style="width: 95%;" />
-</a>
-</section>
-<section id="scatterplot-properties">
-<h3>ScatterPlot Properties<a class="headerlink" href="#scatterplot-properties" title="Link to this heading">#</a></h3>
-<p>The <strong>Scatterplot</strong> tab allows the user to set the colors and marker sizes
-for scatter plots.</p>
-<a class="reference internal image-reference" href="_images/PlotConfig_Scatter.png"><img alt="_images/PlotConfig_Scatter.png" src="_images/PlotConfig_Scatter.png" style="width: 95%;" />
-</a>
-</section>
+<p>More details of the Plot Configuration window are given in <a class="reference internal" href="plotpanel.html#plotconfig"><span class="std std-ref">Configuring Line Plots</span></a>.</p>
 </section>
 <section id="displaying-images-with-imshow-and-contour">
 <h2>Displaying images with <code class="xref py py-func docutils literal notranslate"><span class="pre">imshow()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">contour()</span></code><a class="headerlink" href="#displaying-images-with-imshow-and-contour" title="Link to this heading">#</a></h2>
@@ -486,28 +429,24 @@ plot in a separate plotting window.  From this menu, the user can select:</p>
 </div></blockquote>
 <p>From the Smoothing menu, the user can select one of more than a dozen
 methods to smooth the data across pixels.</p>
-<p>Finally, the Help menu will give a quick list of keyboard shortcuts.</p>
-<section id="image-configuration-window">
-<h3>Image Configuration Window<a class="headerlink" href="#image-configuration-window" title="Link to this heading">#</a></h3>
-<p>Most of options for working with images and contour maps can be found from
-the main window or menu selections, but some options need more specialized
-configurations that can be accessed from the Image Configuration Window
-([Ctrl-K]).  Here, the user can select the number of levels for contour
-plots, and whether the contour line will show intensity values.  For the
-X/Y slices, the user can select which slice is shown and also whether the
-slice shown sums over more than one pixel across the dimension chosen which
-can be useful for smoothing out noisy images:</p>
-<a class="reference internal image-reference" href="_images/ImageConfig.png"><img alt="_images/ImageConfig.png" src="_images/ImageConfig.png" style="width: 60%;" />
+<p>The Help menu will give a quick list of keyboard shortcuts.</p>
+<a class="reference internal image-reference" href="_images/ImageConfig.png"><img alt="_images/ImageConfig.png" src="_images/ImageConfig.png" style="width: 75%;" />
 </a>
-<p>There are several options for configuring a scalebar to show on the image.
-The user can set the pixel size in the units of their choice, and then set
-the size of the scalebar in those units.  The position and color of the
-scalebar and the text label to go below the scalebar can be set.  The
-example shown above asserts that the pixel size is 0.1 mm, and will create
-a 1 mm scalebar in the lower left of the image, as shown below:</p>
-<a class="reference internal image-reference" href="_images/imshow_scalebar.png"><img alt="_images/imshow_scalebar.png" src="_images/imshow_scalebar.png" style="width: 95%;" />
-</a>
-</section>
+<p>The <em>Image Configuration Window</em> shown above is an important tool for configuring and
+customizing line plots.  This is a tabbed window frame with 4 panels to
+allow the user to configure some details of the Image Display to</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Configure and Place a ScaleBar on the Image</p></li>
+<li><p>Control the color of a Grid Overlay</p></li>
+<li><p>Set how many pixels wide X/Y Slices use</p></li>
+<li><p>Select additional color maps for the list of color maps</p></li>
+<li><p>Configure Contour levels</p></li>
+<li><p>Configure the color and text for added overlays.</p></li>
+</ul>
+</div></blockquote>
+<p>Frther details of the Image Configuration
+window are given in <a class="reference internal" href="imagepanel.html#imageconfig"><span class="std std-ref">Image Configuration Window</span></a>.</p>
 </section>
 </section>
 
@@ -527,18 +466,9 @@ a 1 mm scalebar in the lower left of the image, as shown below:</p>
     <nav class="bz-sidebar-toc" aria-label="Table of contents">
   <p>On this page</p><ul>
 <li><a class="reference internal" href="#line-plots-with-plot">Line Plots with <code class="xref py py-func docutils literal notranslate"><span class="pre">plot()</span></code></a></li>
-<li><a class="reference internal" href="#user-interaction-and-configuring-line-plots">User Interaction and Configuring Line Plots</a><ul>
-<li><a class="reference internal" href="#color-and-line-properties">Color and Line Properties</a></li>
-<li><a class="reference internal" href="#ranges-and-margins-properties">Ranges and Margins Properties</a></li>
-<li><a class="reference internal" href="#text-properties">Text Properties</a></li>
-<li><a class="reference internal" href="#scatterplot-properties">ScatterPlot Properties</a></li>
-</ul>
-</li>
+<li><a class="reference internal" href="#user-interaction-and-configuring-line-plots">User Interaction and Configuring Line Plots</a></li>
 <li><a class="reference internal" href="#displaying-images-with-imshow-and-contour">Displaying images with <code class="xref py py-func docutils literal notranslate"><span class="pre">imshow()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">contour()</span></code></a></li>
-<li><a class="reference internal" href="#user-interaction-and-configuring-image-and-contour-displays">User Interaction and Configuring Image and Contour displays</a><ul>
-<li><a class="reference internal" href="#image-configuration-window">Image Configuration Window</a></li>
-</ul>
-</li>
+<li><a class="reference internal" href="#user-interaction-and-configuring-image-and-contour-displays">User Interaction and Configuring Image and Contour displays</a></li>
 </ul></nav>
   
     
@@ -581,5 +511,5 @@ a 1 mm scalebar in the lower left of the image, as shown below:</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="_static/documentation_options.js?v=d7185403"></script><script src="_static/doctools.js?v=fd6eb6e6"></script><script src="_static/sphinx_highlight.js?v=6ffebe34"></script><script src="_static/clipboard.min.js?v=a7894cd8"></script><script src="_static/copybutton.js?v=f281be69"></script><script src="_static/design-tabs.js?v=f930bc37"></script><script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script><script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="_static/documentation_options.js?v=5abc04fd"></script><script src="_static/doctools.js?v=fd6eb6e6"></script><script src="_static/sphinx_highlight.js?v=6ffebe34"></script><script src="_static/clipboard.min.js?v=a7894cd8"></script><script src="_static/copybutton.js?v=f281be69"></script><script src="_static/design-tabs.js?v=f930bc37"></script><script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script><script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script></body>
 </html>
